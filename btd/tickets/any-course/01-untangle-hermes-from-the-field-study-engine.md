@@ -27,4 +27,4 @@ Source: docs/PRD-spin-through-any-course.md
 - One command, run from `btd/`: `python3 build.py fieldstudy courses/hermes`
 - Guard: `python3 tools/tests/fieldstudy.py` proves the rebuild is byte-identical to the shipped page and the engine holds none of the course's `courseWords`. Runs in CI.
 - Split tool kept for the next course: `tools/split-field-study.py`.
-- Known limit: the engine still assumes the page's shape (8 stages; stage 3 is chat apps). Ticket 02 will show what else must move when a second course arrives.
+- Known limits (independent review, 2026-12-11): the engine still assumes the page's shape (8 stages; stage 2 = model, stage 3 = chat apps) and keeps the model-routing widget, "Try model routing" tab and links to `runbook.html`. They hold no Hermes words but may not fit every course. Ticket 02 will show what else must move when a second course arrives.

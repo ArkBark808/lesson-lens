@@ -144,7 +144,7 @@ def fieldstudy_slots(course):
     folder = course / cfg["fieldStudy"]["slots"]
     slots = json.loads((folder / "strings.json").read_text())
     for path in sorted(folder.iterdir()):
-        if path.name != "strings.json" and path.is_file():
+        if path.name != "strings.json" and path.is_file() and path.suffix in (".js", ".html", ".txt"):
             if path.stem in slots:
                 raise SystemExit(f"slot {path.stem} is defined twice")
             slots[path.stem] = path.read_text()

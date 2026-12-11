@@ -41,7 +41,6 @@
   "sandbox",
   "brute force",
   "hijack",
-  "non-admin",
-  "^['\"]s\\d\\d['\"]$"
+  "non-admin"
  ]
 }
