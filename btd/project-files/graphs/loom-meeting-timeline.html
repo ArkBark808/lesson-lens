@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meeting timeline graph</title>
+<meta name="claude:search" content="A timeline graph of a recorded Loom meeting. Each discussion topic is a bar placed by its start time and length, with action items marked by owner on lanes below. Click a topic to see its key points and jump to that moment in the recording. Similar to a Gantt chart or meeting minutes timeline.">
+<style>
+/* VOICE: calm work report, newspaper graphics desk
+   IDEA: a Gantt chart of the meeting itself
+   PICTURE: topic bars on a 0-71 min axis, action diamonds on owner lanes
+   COLOUR and TYPE: Claude kit, clay for longest topics and actions, gray rest; Georgia + system sans
+   LAYOUT: header line, title, chart, then action cards by owner */
+:root{--bg:#fff;--soft:#f9f9f9;--card:#fff;--text:rgba(0,0,0,.9);--text-2:rgba(0,0,0,.6);--text-3:rgba(0,0,0,.47);--line:rgba(0,0,0,.12);--bar:rgba(0,0,0,.22);--shadow:0 4px 20px rgba(0,0,0,.075);--clay:#d97757;--clay-strong:#c6613f;--serif:Georgia,"Times New Roman",serif;--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151515;--soft:#0b0b0b;--card:#1f1f1f;--text:rgba(255,255,255,.93);--text-2:rgba(255,255,255,.57);--text-3:rgba(255,255,255,.4);--line:rgba(255,255,255,.12);--bar:rgba(255,255,255,.28);--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151515;--soft:#0b0b0b;--card:#1f1f1f;--text:rgba(255,255,255,.93);--text-2:rgba(255,255,255,.57);--text-3:rgba(255,255,255,.4);--line:rgba(255,255,255,.12);--bar:rgba(255,255,255,.28);--shadow:none;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--sans);overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px) 56px}
+h1,h2{font-family:var(--serif);font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:32px;line-height:1.2;margin:20px 0 24px}h2{font-size:22px;line-height:1.3;margin:40px 0 16px}
+.meta{font-size:13px;color:var(--text-2);border-bottom:1px solid var(--line);padding:14px 0}
+a{color:var(--clay-strong)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px}
+.chart{padding:16px 20px 20px}
+.row,.axis,.lane{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:14px;align-items:center}
+.track{position:relative;height:22px}
+.grid{position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100%/7.1*1))}
+.axis{font-size:13px;color:var(--text-3);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.axis .track span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:6px 0;border-radius:6px}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:var(--soft)}summary:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+.lbl{font-size:14px;line-height:1.3;display:flex;gap:8px;align-items:baseline}
+.lbl b{font-weight:500}
+.lbl .t{font-size:13px;color:var(--text-3);font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
+.lbl::before{content:"";flex:none;width:7px;height:7px;border-right:1.5px solid var(--text-3);border-bottom:1.5px solid var(--text-3);transform:rotate(-45deg);transition:transform .15s;position:relative;top:-1px}
+details[open] .lbl::before{transform:rotate(45deg)}
+.bar{position:absolute;top:4px;height:14px;border-radius:4px;background:var(--bar);min-width:3px}
+.bar.hot{background:var(--clay)}
+.bar.open{background:repeating-linear-gradient(90deg,var(--bar) 0 6px,transparent 6px 9px)}
+.pts{margin:4px 0 14px;padding:14px 18px;background:var(--soft);border-radius:10px;font-size:15px}
+.pts ul{margin:0 0 8px;padding-left:18px}.pts li{margin:3px 0}
+.lanes{margin-top:14px}
+.lane{padding:6px 0}
+.lane .lbl{font-weight:500}
+.lane .lbl::before{display:none}
+.lane .track{border-top:1px dashed var(--line);top:0}
+.dia{position:absolute;top:50%;width:13px;height:13px;background:var(--clay-strong);transform:translate(-50%,-50%) rotate(45deg);border-radius:2px;display:block}
+.dia:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.key{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--text-2);margin-top:14px}
+.key i{display:inline-block;width:18px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.owners{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.owners h3{font:500 17px var(--sans);margin:0 0 10px}
+.owners ol{list-style:none;margin:0;padding:0}
+.owners li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4}
+.owners li a{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:1px}
+.note{font-size:13px;color:var(--text-3);margin-top:12px}
+@media(max-width:600px){.row,.axis,.lane{grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:8px}.lbl{font-size:13px}.lbl .t{display:none}.chart{padding:12px}.axis .odd{display:none}}
+</style></head><body><div class="wrap">
+<div class="meta">Loom meeting summary as a graph · about 71 minutes · 17 topics · 6 action items for 3 people</div>
+<h1>Enterprise pricing and ad automation took the most time, and Samin owns 4 of the 6 action items</h1>
+<div class="card chart">
+  <div class="axis"><span>Topic, click for key points</span><div class="track" id="axis"></div></div>
+  <div id="rows"></div>
+  <div class="lanes" id="lanes"></div>
+  <div class="key"><span><i style="background:var(--clay)"></i>Topics over 10 minutes</span><span><i style="background:var(--bar)"></i>Other topics</span><span><i style="background:var(--clay-strong);width:10px;height:10px;transform:rotate(45deg)"></i>Action item, links to that moment</span></div>
+</div>
+<h2>Action items by owner</h2>
+<div class="owners" id="owners"></div>
+<p class="note">The summary gives no end time, so the last topic runs to about 1:11. Every time links to that point in the Loom recording.</p>
+</div>
+<script>
+{
+const L='https://www.loom.com/share/REDACTED?t=';
+const END=4260;
+const T=[
+[32,'Jev overview and use cases',['<b>Jev</b> is a non-LLM classifier that returns probabilities (e.g. "90% gray"), not text','<b>Very fast</b>, suited to day trading, log classification, monitoring large corpora','<b>Pair Jev with LLMs/agents</b>: Jev classifies, agents reason or act on the result','<b>Caution</b>: no deep reasoning, experimental, use only for high-volume classification']],
+[159,'Hermes cloud subscription and multi-model access',['<b>Cloud Subscription Direct SDK</b> lets Hermes use your cloud subscription and bill tokens to it','<b>Models</b>: Anthropic, ChatGPT/OpenAI, Grok, and agents across providers','<b>One interface</b> across several model subscriptions and agents']],
+[213,'Grok 4.7 release',['<b>Grok 4.7</b> just released, early tests show better performance','<b>Advice</b>: Grok subscribers should switch to the new model']],
+[260,'Enterprise sales and pricing',['<b>a guest</b>: enterprise quote of $45,000, delivery cost about $30,000 for one year of monitoring','<b>Dilemma</b>: lower margin for experience, or price for true cost and risk','<b>Price in</b> extra hiring and SLA needs; ask for upfront payment and multi-year terms','<b>Don\'t undercut</b>: enterprises pay for integration; use minimum terms (e.g. two years)','<b>Split the business</b> into SMB and enterprise tracks with dedicated teams']],
+[990,'Staffing and phased delivery',['<b>Hire</b> senior developers and advisors to scale','<b>Phase delivery</b> in small daily or weekly deliverables instead of all-or-nothing','<b>Use upfront enterprise money</b> to fund dedicated staff and protect runway']],
+[993,'Victor\'s IT and security agent product',['<b>Offer</b>: Falcon endpoint, Microsoft 365 support, monitoring with level 1, level 2 and security lead specialists','<b>Goal</b>: 24/7 monitoring, Teams support, auto cases when Falcon spots threats','<b>Avoid manager-agent layers</b>: use a flat set of specialists','<b>Add an evaluator</b> with cron jobs that checks specialist output']],
+[1408,'System one vs system two thinking',['<b>Jev = system one</b> (fast, intuitive); <b>LLMs = system two</b> (slow, reasoned)','<b>Use Jev</b> to classify high-volume signals, then trigger LLMs when probabilities warrant','<b>Most users</b> won\'t need Jev unless they classify at large volume']],
+[1574,'Recording skills and desktop automation',['<b>Record and replay</b> a skill for repetitive desktop tasks; "Computer History" builds skills from repeats','<b>Steps</b>: enable computer use, record (or use Loom), save, upload to GitHub','<b>Hermes lacks Computer History</b>, but can import and replay skills recorded elsewhere']],
+[1793,'Real estate listing automation',['<b>Member B</b> re-creates StreetEasy listings by hand from a photo folder','<b>Fix</b>: agent with computer use, photos in Google Drive, instruct it or record a skill','<b>Save credentials</b> in the agent\'s browser; give it the old listing link','<b>Then</b> turn it into a shareable skill on GitHub']],
+[2054,'Selling agent services on a cloud VPS (Orgo)',['<b>Sell an Orgo VPS</b> instead of a Mac Mini to host always-on agents','<b>Agents run 24/7</b>, teammates share access, agents use client tools like GoHighLevel','<b>Charge for</b> the always-on agent plus defined workflows; the VPS is the runtime, not the CRM','<b>Define the workflows</b> before selling the service']],
+[2374,'Course order for new users',['<b>Do the pre-work</b> and base skills first','<b>ChatGPT course, then Hermes course</b>; skip cloud topics at first','<b>Steep learning curve</b>: ask when confused']],
+[2412,'Hosting Hermes without an always-on Mac',['<b>Host on a cloud VPS</b> such as Orgo or Bizazzle, running 24/7','<b>Install Hermes</b> the same way as on a Mac Mini; reach it from a phone','<b>Composio connectors</b> give access to calendar, email and messaging from anywhere','<b>Photon</b> for iMessage; <b>Telegram</b> still needed for texting the agent']],
+[2620,'Packaging and pricing hosted Hermes',['<b>Package</b>: VPS/Orgo subscription plus an upcharge, e.g. $100/month','<b>Client owns their Composio account</b> on their own email','<b>Connect</b> the hosted Hermes to the client\'s Composio','<b>Include</b> a one-hour setup and support session']],
+[2804,'Security, access and support',['<b>Clients keep</b> their Composio accounts','<b>Limited Orgo access</b> for the seller, or temporary access when needed','<b>Hermes answers only</b> the client\'s phone number','<b>Offer paid support</b> and record each client\'s access preferences']],
+[3179,'Supporting iPad-only users',['<b>Remote desktop</b> (e.g. Jump Desktop) to a hosted machine for users who can\'t run Codex','<b>Same environment</b> as the seller, no middleman','<b>Screenshots</b>: screen grab, comment, upload to a tool like Buzz']],
+[3403,'Automating ad campaigns',['<b>Skip Gemini Spark</b>; use Codex for browser and CLI automation','<b>Codex browser automation</b> runs manager accounts instead of sheet exports and Ads Editor','<b>Windows apps</b> like Ads Editor run on a cloud desktop (Orgo/VPS) for 24/7 automation','<b>Define end-to-end workflows</b>, record skills, schedule runs']],
+[4125,'File storage, retrieval and close',['<b>Large NAS stores</b>: use a RAG index like SMFS (Super Memory File System)','<b>Run Hermes on the desktop</b> if it is always on and holds the files','<b>Buddy/support system</b> can fix Hermes remotely','<b>Next</b>: pre-work, ChatGPT then Hermes courses, consider SMFS, watch for Jev and YouTube + AI courses']]
+];
+const A=[
+['Samin Yasar',[[150,'Build a module pairing Jev with Hermes so Jev classifications feed LLM/agent workflows'],[966,'Follow up with a guest with a few more questions'],[4233,'Create and release a Jev course and a YouTube + AI course in the next few weeks'],[4249,'Post this meeting\'s recording for attendees']]],
+['Member B',[[2005,'Build a skill that automates StreetEasy listings (photos, description), then share it on GitHub']]],
+['Member C',[[3387,'Set up Jump Desktop or similar so the iPad user can work on the web app remotely']]]
+];
+const ts=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+const dur=s=>s<60?`${s}s`:`${Math.round(s/60)} min`;
+const pc=s=>(s/END*100).toFixed(2)+'%';
+document.getElementById('axis').innerHTML=[0,10,20,30,40,50,60,70].map((m,i)=>`<span class="${i%2?'odd':''}" style="left:${pc(m*60)}">${m}m</span>`).join('');
+document.getElementById('rows').innerHTML=T.map((t,i)=>{const s=t[0],e=i<T.length-1?T[i+1][0]:END,d=e-s,last=i==T.length-1;
+return `<details><summary class="row"><span class="lbl"><b>${t[1]}</b><span class="t">${ts(s)} · ${last?'to close':dur(d)}</span></span><span class="track"><span class="grid"></span><span class="bar ${d>600?'hot':''} ${last?'open':''}" style="left:${pc(s)};width:${pc(d)}" title="${ts(s)}, ${dur(d)}"></span></span></summary>
+<div class="pts"><ul>${t[2].map(p=>`<li>${p}</li>`).join('')}</ul><a href="${L}${s}" target="_blank" rel="noopener">Watch from ${ts(s)}</a></div></details>`}).join('');
+document.getElementById('lanes').innerHTML=A.map(([o,it])=>`<div class="lane"><span class="lbl">${o.split(' (')[0]} · ${it.length}</span><span class="track">${it.map(([s,x])=>`<a class="dia" href="${L}${s}" target="_blank" rel="noopener" style="left:${pc(s)}" title="${ts(s)}: ${x.replace(/"/g,'&quot;')}" aria-label="${ts(s)}: ${x.replace(/"/g,'&quot;')}"></a>`).join('')}</span></div>`).join('');
+document.getElementById('owners').innerHTML=A.map(([o,it])=>`<div class="card"><h3>${o}</h3><ol>${it.map(([s,x])=>`<li><a href="${L}${s}" target="_blank" rel="noopener">${ts(s)}</a><span>${x}</span></li>`).join('')}</ol></div>`).join('');
+}
+</script></body></html>

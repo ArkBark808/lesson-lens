@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field Study: the plan</title>
+<style>
+:root{--bg:#f4f0e8;--card:#fffdf8;--ink:#2b2622;--muted:#7a7068;--accent:#c15f3c;--green:#4f7a5a;--line:#e4d9cc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1060px;margin:0 auto;padding:40px 24px 80px}
+.kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;font-size:12px;text-transform:uppercase}
+h1{font-family:Georgia,serif;font-weight:400;font-size:44px;margin:6px 0 4px}
+.sub{color:var(--muted);font-size:18px;margin:0 0 28px}
+h2{font-family:Georgia,serif;font-weight:400;font-size:26px;margin:40px 0 14px}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.node{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;width:180px;text-align:center;cursor:pointer;transition:.15s}
+.node:hover,.node.on{border-color:var(--accent);box-shadow:0 4px 14px rgba(193,95,60,.15)}
+.node .ic{font-size:30px}.node b{display:block;margin-top:6px}.node small{color:var(--muted)}
+.arrow{align-self:center;color:var(--accent);font-size:22px;padding:0 8px}
+.detail{background:var(--card);border:1.5px solid var(--accent);border-radius:14px;padding:18px 20px;margin-top:14px;min-height:64px}
+.badges{display:flex;flex-wrap:wrap;gap:10px}
+.badge{border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;border:1.5px solid transparent}
+.b1{background:#e8eef7;color:#2f4f7f}.b2{background:#eaf3ec;color:#2f6b45}.b3{background:#f3ebf7;color:#6a3f80}.b4{background:#fbf1e3;color:#8a5a1a}.b5{background:#f7e9e4;color:#8b3d24}
+.badge.on{border-color:currentColor}
+.chat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px;max-width:640px}
+.msg{padding:9px 13px;border-radius:12px;margin:6px 0;max-width:80%}
+.bot{background:#eef0f2}.you{background:#e3f1e6;margin-left:auto;text-align:right}
+.msg.hidden{display:none}
+.copy{font-family:ui-monospace,Menlo,monospace;background:#2b2622;color:#f4f0e8;border-radius:8px;padding:2px 8px}
+.gate{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.g{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;cursor:pointer}
+.g .n{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;text-align:center;line-height:26px;font-weight:700;margin-bottom:6px}
+.g p{display:none;color:var(--muted);margin:6px 0 0;font-size:14px}.g.on p{display:block}.g.on{border-color:var(--green)}
+.uh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stop{background:#fbe9e4;border:1.5px solid #d9826b;color:#8b3d24;border-radius:10px;padding:10px 14px;cursor:pointer}
+.fix{background:#eaf3ec;border:1.5px solid #7aa684;color:#2f6b45;border-radius:10px;padding:10px 14px;display:none}
+.fix.on{display:block}
+.next{color:var(--muted);font-size:14px;margin-top:8px}
+.where{margin-top:40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:700px){.gate{grid-template-columns:1fr 1fr}.arrow{display:none}.node{width:46%;margin:4px}}
+</style></head><body><main>
+<div class="kicker">Lesson Lens · the plan</div>
+<h1>Field Study</h1>
+<p class="sub">Anyone can build it. Click everything.</p>
+
+<h2>Click into click</h2>
+<div class="flow" id="flow">
+ <div class="node" data-d="The big stages as one picture. Install → Model → Chat apps → Memory → Tools."><div class="ic">🗺</div><b>Journey</b><small>first screen</small></div><div class="arrow">→</div>
+ <div class="node" data-d="Click a stage: its picture. Click a part of the picture: its steps."><div class="ic">🖼</div><b>Stage picture</b><small>click a part</small></div><div class="arrow">→</div>
+ <div class="node" data-d="Small cards, one per step. Two short lines each."><div class="ic">🃏</div><b>Step cards</b><small>one action each</small></div><div class="arrow">→</div>
+ <div class="node" data-d="Where you are · what you'll see · what to type · how you know it worked · Something went wrong?"><div class="ic">✅</div><b>Action</b><small>do it</small></div>
+</div>
+<div class="detail" id="flowd">Click a box.</div>
+
+<h2>Always say where you are</h2>
+<div class="badges" id="badges">
+ <span class="badge b1" data-d="The Terminal app on your Mac.">🖥 Mac Terminal</span>
+ <span class="badge b2" data-d="The terminal inside your Orgo computer, open in Chrome.">☁️ Orgo box terminal</span>
+ <span class="badge b3" data-d="Your Hostinger server, in its browser terminal.">🌐 Hostinger terminal</span>
+ <span class="badge b4" data-d="Name the site and the spot, e.g. Telegram → BotFather chat.">🧭 Browser or app</span>
+ <span class="badge b5" data-d="Name the app on your phone.">📱 Phone</span>
+</div>
+<div class="detail" id="badged">Never just "terminal". Click a badge.</div>
+
+<h2>Every question the tool asks, in order</h2>
+<div class="chat" id="chat">
+ <div class="msg you">/newbot</div>
+ <div class="msg bot hidden">Alright, a new bot. What should we <b>call</b> it?</div>
+ <div class="msg you hidden">the owner Hermes <small>(the name people see)</small></div>
+ <div class="msg bot hidden">Now choose a <b>username</b>. It must end in "bot".</div>
+ <div class="msg you hidden">owner_hermes_bot <small>(taken? add a number)</small></div>
+ <div class="msg bot hidden">Done! Your <b>token</b> is … <small>(goes only into the secrets helper)</small></div>
+</div>
+<p class="next"><button id="nextmsg" style="background:#c15f3c;color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:600;cursor:pointer">Next message ›</button> BotFather in Telegram, step by step.</p>
+
+<h2>Every uh-oh has a way out</h2>
+<div class="uh">
+ <div class="stop" data-f="f1">🛑 Bot doesn't reply</div>
+ <div class="stop" data-f="f2">🛑 "Username taken"</div>
+ <div class="stop" data-f="f3">🛑 Typed in the wrong terminal</div>
+</div>
+<div class="fix" id="f1">✅ Check you're messaging the bot itself, then restart Hermes. ↩ Back to: <b>Save the token</b></div>
+<div class="fix" id="f2">✅ Add a number before "bot", e.g. owner_hermes2_bot. ↩ Back to: <b>Choose username</b></div>
+<div class="fix" id="f3">✅ Look at the badge on the step, open that terminal, run it again. ↩ Back to: <b>the same step</b></div>
+
+<h2>Nothing ships until it passes</h2>
+<div class="gate" id="gate">
+ <div class="g"><span class="n">1</span><b>Click test</b><p>A robot clicks everything. Zero dead buttons, zero repeats.</p></div>
+ <div class="g"><span class="n">2</span><b>Outside review</b><p>Gemini, or a second reviewer, checks it against this plan.</p></div>
+ <div class="g"><span class="n">3</span><b>Claude check</b><p>Screenshots, word count, every stage clicked.</p></div>
+ <div class="g"><span class="n">4</span><b>A person tries it</b><p>Someone follows one full path by hand.</p></div>
+</div>
+
+<p class="where">Full plan: lesson-lens repo › docs › PRD-field-study.md · vault copy in your Lesson Lens folder.</p>
+</main>
+<script>
+const on=(sel,cls)=>{document.querySelectorAll(sel).forEach(e=>e.classList.remove(cls))};
+document.querySelectorAll('#flow .node').forEach(n=>n.onclick=()=>{on('#flow .node','on');n.classList.add('on');flowd.textContent=n.dataset.d});
+document.querySelectorAll('#badges .badge').forEach(n=>n.onclick=()=>{on('#badges .badge','on');n.classList.add('on');badged.textContent=n.dataset.d});
+nextmsg.onclick=()=>{const h=document.querySelector('#chat .hidden');if(h){h.classList.remove('hidden')}else{document.querySelectorAll('#chat .msg').forEach((m,i)=>{if(i)m.classList.add('hidden')})}};
+document.querySelectorAll('.stop').forEach(s=>s.onclick=()=>{on('.fix','on');document.getElementById(s.dataset.f).classList.add('on')});
+document.querySelectorAll('#gate .g').forEach(g=>g.onclick=()=>g.classList.toggle('on'));
+</script></body></html>
