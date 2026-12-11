@@ -3,6 +3,8 @@
 Full rules: [docs/PRD-build-and-upgrade-loop.md](../PRD-build-and-upgrade-loop.md). This is the short version.
 
 ## Who does what
+> **Changed 2026-12-11 (owner's call):** this project is now browser-only. Claude builds and checks in the cloud, in this GitHub repo; no Codex, no Remote Control, no Mac or desktop-app access. The Codex lines below are history. Every build still goes through the quality gate, and the independent review is a separate Claude reviewer (say so).
+
 - **Codex builds** on their ChatGPT plan: Mac Terminal, `codex exec`, driven by Claude through a Remote Control session in the `~/Evolving-Brain` folder.
 - **Claude briefs and checks.** Claude never rebuilds. After 5 failed tries on one item, the tester may make the small fix itself.
 - **the owner** approves the gap list once and does the hands-on run.

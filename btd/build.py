@@ -136,7 +136,44 @@ def render_coursemap(data, transcripts):
     safe = lambda obj: json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return shell + "const DATA=" + safe(data) + ";const TRANSCRIPTS=" + safe(transcripts) + ";\n" + renderer
 
-if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "coursemap":
+SLOT = re.compile(r"\{\{slot:([\w.-]+)\}\}")
+
+def fieldstudy_slots(course):
+    """Read every slot of a course folder: strings.json plus one file per big slot."""
+    cfg = json.loads((course / "course.json").read_text())
+    folder = course / cfg["fieldStudy"]["slots"]
+    slots = json.loads((folder / "strings.json").read_text())
+    for path in sorted(folder.iterdir()):
+        if path.name != "strings.json" and path.is_file() and path.suffix in (".js", ".html", ".txt"):
+            if path.stem in slots:
+                raise SystemExit(f"slot {path.stem} is defined twice")
+            slots[path.stem] = path.read_text()
+    return cfg, slots
+
+def render_fieldstudy(course):
+    course = Path(course).expanduser().resolve()
+    cfg, slots = fieldstudy_slots(course)
+    engine = (here / "engine/field-study/page.html").read_text()
+    used = SLOT.findall(engine)
+    missing = sorted(set(used) - set(slots))
+    unused = sorted(set(slots) - set(used))
+    if missing or unused:
+        raise SystemExit(f"slot mismatch: missing {missing}, unused {unused}")
+    return cfg, SLOT.sub(lambda m: slots[m.group(1)], engine)
+
+def build_fieldstudy(course_arg, output=None):
+    course = Path(course_arg).expanduser().resolve()
+    cfg, html = render_fieldstudy(course)
+    out = Path(output).expanduser().resolve() if output else (course / cfg["fieldStudy"]["output"]).resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html)
+    print(f"wrote {out} ({len(html)} bytes)")
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "fieldstudy":
+    if len(sys.argv) not in (3, 5) or (len(sys.argv) == 5 and sys.argv[3] != "--output"):
+        raise SystemExit("usage: python3 build.py fieldstudy <course-folder> [--output <html-path>]")
+    build_fieldstudy(sys.argv[2], sys.argv[4] if len(sys.argv) == 5 else None)
+elif __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "coursemap":
     if len(sys.argv) not in (3, 5) or (len(sys.argv) == 5 and sys.argv[3] != "--output"):
         raise SystemExit("usage: python3 build.py coursemap <course-folder> [--output <html-path>]")
     build_coursemap(sys.argv[2], sys.argv[4] if len(sys.argv) == 5 else None)

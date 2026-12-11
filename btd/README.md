@@ -10,7 +10,7 @@ Paste any Loom summary, meeting transcript or video captions into one page and g
 
 ## Example: Hermes course map
 
-[`examples/hermes-course-map/`](examples/hermes-course-map/) is the current best Lesson Lens output: the whole 24-session Hermes course as one clickable map, plus a gap list, a personal Hermes runbook, a quiz, and fix lists from each review round. Build a map for any course with `python3 build.py coursemap <course folder>`.
+[`examples/hermes-course-map/`](examples/hermes-course-map/) is the current best Lesson Lens output: the whole 24-session Hermes course as one clickable map, plus a gap list, a personal Hermes runbook, a quiz, and fix lists from each review round. Build a map for any course with `python3 build.py coursemap <course folder>`. The Hermes Field Study itself is built from its course folder with `python3 build.py fieldstudy courses/hermes` (shared engine in `engine/field-study/`, guard `python3 tools/tests/fieldstudy.py`).
 
 ## How to use it
 

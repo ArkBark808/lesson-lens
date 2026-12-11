@@ -9,3 +9,9 @@ jobs:
         with:
           python-version: "3.x"
       - run: python3 check_steps.py lesson-lens.md
+      - run: python3 btd/tools/tests/fieldstudy.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: node btd/tools/tests/clicktest-self.js

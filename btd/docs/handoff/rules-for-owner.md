@@ -1,5 +1,7 @@
 # Rules for working with the owner
 
+> **Changed 2026-12-11:** browser-only. Claude builds and checks in the cloud; never use Remote Control, the desktop app or the owner's Mac. Mac paths and "open in Chrome on their Mac" steps below only apply if the owner asks for them again. Show work as a link they open in Chrome (Ultra personal account).
+
 These are their standing rules for this project. They come from their project instructions, their account rules (v1.5) and their feedback in the threads.
 
 ## Replies
@@ -9,7 +11,7 @@ These are their standing rules for this project. They come from their project in
 - Write dates ("2026-12-11"), never the word "today".
 - First use of "smoke test", "guard" or "repo" in a reply: link a plain explainer and add a short meaning in brackets.
 - More than one file = one zip, with the contents listed.
-- Be honest about who built what (Codex vs Claude).
+- Be honest about who built what (since 2026-12-11 Claude builds; earlier work was Codex).
 
 ## Their actions
 - Anything they must do is a card they tap in the **project chat**, never a description of some other spot in the app. They miss prompts inside threads and dislike the Threads side panel.
