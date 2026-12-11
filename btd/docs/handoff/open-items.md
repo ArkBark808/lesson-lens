@@ -2,7 +2,7 @@
 
 Ranked: do the top ones first.
 
-1. **Ticket 01, Untangle Hermes from the Field Study engine** (issue #3): ready now. Unblocks 02 and 07.
+1. ~~Ticket 01~~ done 2026-12-11 (engine `engine/field-study/page.html`, course `courses/hermes/`, guard `tools/tests/fieldstudy.py`). Next: ticket 02 or 07.
 2. **Verify the term-linker fix** on `hermes-field-study.html` (review 10 failed on lost plural "s"; commit `01b90f9` claims a guard). Run `tools/tests/textdiff.js` and `terms.js`.
 3. **9 Minors from review 8** (`examples/hermes-course-map/claude-review-8.md`): none block. Notable: Guardrails 5 sends the wrong card; Squads "choose a model" fix contradicts the docs; commands in backticks outside copy boxes; example ID `<your-id>`; SOUL.md example card shown twice; "secrets helper" still named in the Discord, Slack and Orgo sections.
 4. **Client kit missing.** The Hermes client kit (install script, client checklist, operator runbook) was not found anywhere. the owner was asked to drop the files. Ticket 09 builds a client-kit export.

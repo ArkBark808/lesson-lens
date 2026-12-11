@@ -16,4 +16,4 @@ Work the frontier: start any ticket whose blockers are done.
 | 08 | Quiz and cold re-run for every course | 05 |
 | 09 | Client kit export | 05, 07 |
 
-Ready now: 01. After 01: 02 and 07.
+01 done 2026-12-11. Ready now: 02 and 07.

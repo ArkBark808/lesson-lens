@@ -2,7 +2,7 @@
 
 **GitHub issue:** #3 (https://github.com/SOURCE-OWNER/lesson-lens/issues/3)
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-11)
 
 ## What to build
 
@@ -10,12 +10,21 @@ Move everything Hermes-specific (steps, wording, pictures, troubleshooting data)
 
 ## Acceptance criteria
 
-- [ ] One command rebuilds the Hermes Field Study from its course folder
-- [ ] The rebuilt page matches today's hermes-field-study.html (clicktest 0 dead, all existing tool tests pass)
-- [ ] No Hermes names or steps left inside the shared engine
+- [x] One command rebuilds the Hermes Field Study from its course folder
+- [x] The rebuilt page matches today's hermes-field-study.html (clicktest 0 dead, all existing tool tests pass)
+- [x] No Hermes names or steps left inside the shared engine
 
 ## Blocked by
 
 None (can start immediately)
 
 Source: docs/PRD-spin-through-any-course.md
+
+## How it was done (2026-12-11, Claude, browser-only)
+
+- Shared engine: `engine/field-study/page.html`, with `{{slot:name}}` markers where course content goes.
+- Hermes course folder: `courses/hermes/` (`course.json`, `field-study/` slot files, `strings.json`). See its README.
+- One command, run from `btd/`: `python3 build.py fieldstudy courses/hermes`
+- Guard: `python3 tools/tests/fieldstudy.py` proves the rebuild is byte-identical to the shipped page and the engine holds none of the course's `courseWords`. Runs in CI.
+- Split tool kept for the next course: `tools/split-field-study.py`.
+- Known limit: the engine still assumes the page's shape (8 stages; stage 3 is chat apps). Ticket 02 will show what else must move when a second course arrives.

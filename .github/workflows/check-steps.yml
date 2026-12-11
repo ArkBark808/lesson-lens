@@ -9,3 +9,4 @@ jobs:
         with:
           python-version: "3.x"
       - run: python3 check_steps.py lesson-lens.md
+      - run: python3 btd/tools/tests/fieldstudy.py

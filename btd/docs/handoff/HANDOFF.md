@@ -3,6 +3,8 @@
 Written 2026-12-11 so a fresh Claude session can take over Lesson Lens with no other context.
 Format: Matt Pocock's `handoff` skill (vault `7 - Resources/Skills and Prompts/Skills/mattpocock-skills/productivity/handoff/SKILL.md`): short summary, reference other artifacts by path instead of copying them, suggested skills, nothing sensitive.
 
+> **2026-12-11:** browser-only now: Claude builds and checks in the cloud (see workflow.md). Ticket 01 is done: the Field Study builds from `courses/hermes/` with `python3 build.py fieldstudy courses/hermes`.
+
 ## Read these, in this order
 1. This file.
 2. [rules-for-owner.md](rules-for-owner.md): how the owner wants replies, visuals and actions. Break these and they notice at once.
@@ -34,7 +36,7 @@ Full text: [docs/PRD-spin-through-any-course.md](../PRD-spin-through-any-course.
 | GitHub issue #2 | The build spec (written with Matt Pocock's `to-spec`) |
 | GitHub issues #3 to #11 = [tickets/any-course/](../../tickets/any-course/README.md) | 9 tickets (Matt Pocock's `to-tickets`), all labelled `ready-for-agent` |
 
-**Ticket frontier:** 01 "Untangle Hermes from the Field Study engine" is ready now. After 01: 02 (second course, start to finish) and 07 (one-command quality check). Blockers are in the tickets README.
+**Ticket frontier:** 01 is done (2026-12-11). Ready now: 02 (second course, start to finish) and 07 (one-command quality check). Blockers are in the tickets README.
 
 ## Where Hermes stands (the first course through the pipeline)
 - Course: the 24-session Hermes Agent course from Claude Club. Source on the Mac: `~/Evolving-Brain/10 - Learning/Claude Club/Courses/Hermes Agent/`.
