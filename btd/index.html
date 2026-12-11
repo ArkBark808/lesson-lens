@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson Lens</title>
+<meta name="claude:search" content="A tool page: paste a meeting or video transcript and it draws a clickable visual lesson with diagrams, step flows, do and avoid lists, a map of connecting ideas and next steps.">
+<style id="lesson-css">
+:root{--bg:#fff;--soft:#f6f5f2;--card:#fff;--text:rgba(0,0,0,.9);--text-2:rgba(0,0,0,.6);--text-3:rgba(0,0,0,.47);--line:rgba(0,0,0,.12);--shadow:0 4px 20px rgba(0,0,0,.075);--clay:#d97757;--clay-strong:#c6613f;--clay-bg:rgba(217,119,87,.12);--good:#006c10;--good-bg:rgba(16,161,34,.12);--bad:#a42528;--bad-bg:rgba(220,60,61,.1);--watch:#794c02;--watch-bg:rgba(251,179,21,.16);--serif:Georgia,"Times New Roman",serif;--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#151515;--soft:#1b1b1b;--card:#222;--text:rgba(255,255,255,.93);--text-2:rgba(255,255,255,.6);--text-3:rgba(255,255,255,.42);--line:rgba(255,255,255,.13);--shadow:none;--clay-bg:rgba(217,119,87,.18);--good:#53c556;--bad:#f17778;--watch:#e49c06;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--sans);overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:32px;line-height:1.2;margin:18px 0 22px}
+h2{font-size:26px;line-height:1.25}
+h3{font-size:19px;line-height:1.3;margin:26px 0 12px}
+h3 .tt{font:13px var(--sans);margin-left:8px}
+p{margin:0 0 10px;max-width:68ch}
+a{color:var(--clay-strong)}
+.small{font-size:13px;color:var(--text-3)}
+.meta{font-size:13px;color:var(--text-2);border-bottom:1px solid var(--line);padding:14px 0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,16px)}
+nav a{flex:none;font-size:14px;color:var(--text-2);text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid var(--line)}
+nav a:hover{color:var(--text);border-color:var(--clay)}
+section{padding:44px 0 8px;border-top:1px solid var(--line);margin-top:36px}
+.sh{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-bottom:16px}
+.sh .w{font-size:13px;color:var(--text-3)}
+.sh .w a{color:var(--text-2)}
+.lead{font-size:17px;color:var(--text-2);max-width:62ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px}
+.stack{display:grid;gap:8px;margin:0 0 10px}
+.floor{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:center;padding:14px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);transition:border-color .15s,transform .15s}
+.floor:hover{border-color:var(--clay);transform:translateX(4px)}
+.floor:first-child{border-color:var(--clay);background:var(--clay-bg)}
+.floor .v{font:500 13px var(--sans);color:var(--clay-strong)}
+.floor b{font:400 20px/1.2 var(--serif)}
+.floor span:last-child{font-size:14px;color:var(--text-2)}
+.base{font-size:13px;color:var(--text-3);text-align:center}
+.thread{margin:18px 0 0;padding:16px 20px;border-left:3px solid var(--clay);background:var(--soft);border-radius:0 12px 12px 0;font-size:17px}
+.flow{display:flex;align-items:stretch;gap:0;margin:8px 0}
+.n{flex:1 1 0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);font-size:14px;line-height:1.45}
+.n b{display:block;font-size:15px;margin-bottom:3px}
+.n .sn{display:block;font:500 12px var(--sans);color:var(--clay-strong);margin-bottom:2px}
+.n.hot{border-color:var(--clay);background:var(--clay-bg)}
+.n.ok{border-color:var(--good);background:var(--good-bg)}
+.ar{flex:0 0 30px;display:grid;place-items:center;color:var(--text-3);font-size:20px}
+.ar::before{content:"→"}
+.big{display:block;font:500 34px/1.1 var(--sans);color:var(--clay-strong);margin:2px 0 6px}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.chip.hot{border-color:var(--clay)}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:500;margin-bottom:8px}
+.good{color:var(--good);background:var(--good-bg)}.bad{color:var(--bad);background:var(--bad-bg)}
+.org{padding:16px;border-radius:14px}
+.org.badc{background:var(--bad-bg)}.org.goodc{background:var(--good-bg)}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rules li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:15px;padding:4px;border-radius:8px}
+.rules li::before{content:"✓";color:var(--good);font-weight:700}
+.rules.x li::before{content:"✗";color:var(--bad)}
+.do{margin:22px 0 0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:14px 18px;border-radius:12px;background:var(--soft);font-size:15px}
+.do b{color:var(--clay-strong);font-weight:500}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.who ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.who li{margin:4px 0;border-radius:6px}
+.bars{display:grid;gap:6px}
+.brow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 24px;gap:10px;align-items:center;font-size:14px;padding:3px 4px;border-radius:8px}
+.bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bf{display:block;height:100%;background:var(--clay);border-radius:6px}
+.bn{color:var(--text-3);text-align:right}
+.web{width:100%;height:auto}
+.web line{stroke:var(--clay);stroke-opacity:.45}
+.web .nd{cursor:pointer}
+.web circle{fill:var(--clay);stroke:var(--card);stroke-width:3}
+.web .nd:hover circle,.web .nd:focus circle{fill:var(--clay-strong)}
+.web .num{fill:#fff;font:600 12px var(--sans)}
+.web .lbl{fill:var(--text);font:13px var(--sans)}
+.dn{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:center}
+.dn svg{width:200px;height:200px}
+.dn path{cursor:pointer;stroke:var(--card);stroke-width:2}
+.dn path:hover{opacity:.8}
+.dt1{font:500 30px var(--sans);fill:var(--text)}.dt2{font:13px var(--sans);fill:var(--text-3)}
+.lgs{display:grid;gap:6px}
+.lg{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;cursor:pointer;padding:4px;border-radius:8px}
+.lg:hover{background:var(--soft)}
+.lg i{width:14px;height:14px;border-radius:4px}
+.lg b{font-weight:500;color:var(--text-2)}
+.cx{border-bottom:2px solid var(--clay);cursor:pointer;color:inherit;background:linear-gradient(transparent 70%,var(--clay-bg) 0)}
+.cx:hover{background:var(--clay-bg)}
+.cx.rel{background:var(--clay);color:#fff;border-radius:3px}
+.hint{font-size:14px;color:var(--text-2);margin:0 0 14px}
+.hint b{color:var(--clay-strong);font-weight:500}
+.ex{cursor:pointer;transition:outline-color .15s,box-shadow .15s;outline:2px solid transparent;outline-offset:2px}
+.ex:hover{outline-color:var(--line)}
+.ex:focus-visible{outline-color:var(--clay)}
+.ex.sel{outline:2px solid var(--clay-strong)}
+.ex.rel{outline:2px dashed var(--clay)}
+.ex.flash{animation:fl 1.2s}
+@keyframes fl{0%,60%{box-shadow:0 0 0 6px var(--clay-bg)}100%{box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.ex.flash{animation:none}}
+#dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--card);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.15);padding:28px 24px;overflow-y:auto;z-index:20;transform:translateX(105%);transition:transform .2s}
+#dr.on{transform:none}
+#dx{position:absolute;top:12px;right:12px;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:22px;cursor:pointer}
+#dr h3{margin:6px 48px 12px 0;font-size:22px}
+#dr p{font-size:16px;line-height:1.6}
+.dk{font:500 13px var(--sans);color:var(--clay-strong)}
+#dw{display:inline-block;margin:6px 0 20px;font-size:15px}
+#drl{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+#drl button{font:14px var(--sans);text-align:left;padding:8px 12px;border-radius:10px;border:1px dashed var(--clay);background:var(--clay-bg);color:var(--text);cursor:pointer;min-height:44px}
+footer{padding:40px 0 60px;font-size:13px;color:var(--text-3)}
+@media(max-width:760px){
+ .flow{flex-direction:column}.ar{flex-basis:26px}.ar::before{content:"↓"}
+ .split,.tri,.who,.dn{grid-template-columns:minmax(0,1fr)}
+ .floor{grid-template-columns:minmax(0,1fr);gap:4px;margin-inline:0!important}
+ .do{grid-template-columns:minmax(0,1fr);gap:2px}
+}
+</style>
+<style>
+/* the maker page itself */
+[hidden]{display:none!important}
+.mk{max-width:880px;margin:0 auto;padding:28px max(4vw,16px) 40px}
+.mk h1{margin:6px 0 8px}
+.mk .sub{color:var(--text-2);font-size:17px;margin-bottom:20px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 20px;padding:0;list-style:none;counter-reset:h}
+.how li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;background:var(--card)}
+.how li::before{counter-increment:h;content:counter(h);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--clay);color:#fff;font-weight:600;font-size:13px;margin-right:8px}
+textarea{width:100%;min-height:260px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--clay);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
+.row label{font-size:14px;color:var(--text-2)}
+input[type=text],input[type=password]{font:14px var(--sans);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);min-width:260px;flex:1}
+.btn{font:500 15px var(--sans);padding:12px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;min-height:44px}
+.btn.go{background:var(--clay);border-color:var(--clay);color:#fff}
+.btn.go:hover{background:var(--clay-strong)}
+.btn:disabled{opacity:.6;cursor:wait}
+.modes{display:flex;gap:8px;flex-wrap:wrap}
+.mode{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;flex:1 1 260px;font-size:14px}
+.mode:has(input:checked){border-color:var(--clay);background:var(--clay-bg)}
+.mode b{display:block;font-size:15px}
+.mode span{color:var(--text-2)}
+#keyrow{display:none}
+#keyrow.on{display:flex}
+#msg{font-size:14px;min-height:20px}
+#msg.err{color:var(--bad)}
+.bar2{position:sticky;top:0;z-index:30;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px max(4vw,16px);background:var(--clay);color:#fff;font-size:14px}
+.bar2 .btn{padding:6px 12px;min-height:36px;font-size:14px}
+.bar2 span{flex:1}
+#out:empty{display:none}
+#out nav{top:52px}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head><body>
+<div id="maker" class="mk">
+ <div class="small">Lesson Lens · works in your browser</div>
+ <h1>Turn any transcript into a visual lesson</h1>
+ <p class="sub">Paste a Loom summary, a meeting transcript or video captions. You get one page with diagrams, step-by-step flows, do and avoid lists, and a map of how the ideas connect. Everything on it is clickable.</p>
+ <ol class="how"><li>Paste the transcript or Loom summary into the box.</li><li>Press <b>Make my lesson</b>.</li><li>Click around, then press <b>Download</b> to keep it.</li></ol>
+ <textarea id="src" placeholder="Paste your Loom summary or transcript here…" aria-label="Transcript"></textarea>
+ <div class="row"><input type="text" id="ttl" placeholder="Lesson title (optional, I'll write one if empty)" aria-label="Lesson title"><input type="text" id="loom" placeholder="Loom link (optional, found automatically)" aria-label="Loom link"></div>
+ <div class="modes" role="radiogroup" aria-label="How to make it">
+  <label class="mode"><input type="radio" name="mode" value="quick" checked><div><b>Quick</b><span>Instant, free, nothing leaves your computer. Best with Loom summaries.</span></div></label>
+  <label class="mode"><input type="radio" name="mode" value="claude"><div><b>Claude</b><span>Claude reads it and writes a richer lesson. Takes 1 to 3 minutes. Needs your Claude API key.</span></div></label>
+ </div>
+ <div class="row" id="keyrow"><input type="password" id="key" placeholder="Claude API key (saved only in this browser)" aria-label="Claude API key" autocomplete="off"></div>
+ <div class="row"><button class="btn go" id="go">Make my lesson</button><button class="btn" id="sample">Try it with the Claude Club sample</button><span id="msg" role="status"></span></div>
+</div>
+<div id="bar" class="bar2" hidden><span id="barText">Your lesson is ready. Click anything to explore.</span><button class="btn" id="dl">Download lesson</button><button class="btn" id="back">Make another</button></div>
+<div id="out"></div>
+<script type="text/plain" id="sampleText">Action items
+samin yasar
+2:30
+Build a module that pairs Jev with Hermes to allow Jev classifications to be used alongside an LLM/agent workflow.
+16:06
+Reach out to a guest to follow up with a few more questions after this call.
+01:10:33
+Create and release a course on Jev and a course on using YouTube and AI in the next few weeks.
+01:10:49
+Post the recording of this meeting and make it available to attendees.
+Member B
+33:25
+Create a skill automating the StreetEasy listing workflow (upload photos, description, etc.), then upload that skill to GitHub so it can be shared with other agents/users.
+Member C
+56:27
+Set up Jump Desktop (or a remote desktop) so the iPad-native user can access the remote system and work on the web app from the iPad.
+Summary
+The meeting covered new AI tooling (Jev) and how it complements LLMs, product updates for Hermes and model access, and a new Grok release. Participants discussed enterprise sales strategy and pricing, staffing and contract structures, and best practices for organizing agent architectures. Practical how-tos were provided for recording/replaying skills, using agents with desktop automation, and delivering agent-based services via cloud VPS (Orgo) for clients.
+Jev overview and use cases [0:32](https://www.loom.com/share/REDACTED?t=32)
+
+* Jev is described as a non-LLM classifier that returns probabilistic outputs (example: "90% gray") rather than generated text.
+* Jev is very fast and suited to high-frequency decision workflows such as day trading, log classification, and monitoring large corpora for automated actions.
+* Recommended architecture: pair Jev for rapid probabilistic classification with LLMs/agents to trigger richer reasoning or actions based on those probabilities.
+* Caution: Jev does not perform deep reasoning; it is experimental and should be used where high-volume, fast classification is required.
+
+Hermes cloud subscription and multi-model access [2:39](https://www.loom.com/share/REDACTED?t=159)
+
+* Hermes now supports using a user's cloud subscription via "Cloud Subscription Direct SDK" allowing selection of any cloud model and charging tokens to that subscription.
+* Supported models include Anthropic, ChatGPT/OpenAI, Grok, and combinations of agents across providers.
+* This enables a single interface to run across multiple cloud model subscriptions and agents.
+
+Grok 4.7 release note [3:33](https://www.loom.com/share/REDACTED?t=213)
+
+* Grok 4.7 was just released and early testing indicates improved performance; attendees with Grok subscriptions were advised to switch to the new model.
+
+Enterprise sales challenge and pricing strategy [4:20](https://www.loom.com/share/REDACTED?t=260)
+
+* a guest described onboarding enterprise opportunities while serving SMBs, noting a quoted enterprise project at $45,000 with internal delivery cost estimated at $30,000 for one-year monitoring.
+* Key challenge: deciding whether to accept lower margins to gain enterprise experience or to price to reflect true costs and risk.
+* Advice given: reflect additional hiring and SLA requirements in price; require upfront payments and multi-year commitments to cover hiring runway and recurring MRR.
+* Recommendation: avoid undercutting value; enterprises are willing to pay for integration and delivered value; structure deals with time contracts, upfront payments, and minimum terms (e.g., two-year minimum) to secure revenue and runway.
+* Operational implication: enterprise work often necessitates dedicated teams (splitting business into SMB vs enterprise tracks) and clear staffing reflected in proposals.
+
+Staffing, rollout and phased delivery for enterprise work [16:30](https://www.loom.com/share/REDACTED?t=990)
+
+* Suggested approach: hire additional senior developers and advisors to scale; use phased rollouts/packages rather than all-or-nothing delivery to manage capacity.
+* Use phased deliverables (e.g., smaller daily/weekly deliverables) to accommodate large requests and test acceptance.
+* Emphasis on using enterprise payments/upfront funding to hire staff dedicated to the account and protect cash runway.
+
+Victor's it/security agent product and architecture [16:33](https://www.loom.com/share/REDACTED?t=993)
+
+* Victor described building a managed IT/security offering combining Falcon endpoint/console, Microsoft 365 support, and monitoring using specialists across levels (level 1 MS365, level 2 escalation, security lead).
+* Goal: 24/7 monitoring with Teams-based user support and automated case creation/investigation where Falcon detects malicious patterns and agents pull complementary Microsoft 365 logs.
+* Concern: avoid multi-tiered agent bureaucracy; recommended flat structure with specialists and an evaluator/coordinator that monitors specialist performance rather than a chain-of-command of agents.
+* Recommendation: avoid manager-agent layers; prefer multiple specialists with cron/evaluator jobs to check outputs to reduce token transfer confusion and increase success rates.
+
+System one vs system two thinking and jev applicability [23:28](https://www.loom.com/share/REDACTED?t=1408)
+
+* Introduced system one (fast, intuitive) vs system two (slower, reasoned) thinking to frame Jev's role: Jev matches system one (fast classification) while LLMs provide system two reasoning.
+* Practical suggestion: use Jev to classify high-volume logs or signals and trigger LLMs/agents when classification probabilities warrant further analysis.
+* Reiteration: Jev is experimental and most users may not need it unless handling large volumes needing fast classification (e.g., day trading, massive log classification).
+
+Recording skills and desktop automation with agents [26:14](https://www.loom.com/share/REDACTED?t=1574)
+
+* Demonstrated recording a skill (record & replay) for repetitive desktop tasks; explained "Computer History" for generating reusable skills from repeated actions.
+* Steps: enable computer use if needed, record a skill (or use Loom), save the skill and upload to GitHub for sharing and reuse in Hermes or other platforms.
+* Clarified that Hermes lacks Computer History; recorded skills from other platforms can be imported into Hermes and agents can replay them.
+* Practical tip: recorded skills can capture deterministic workflows so agents can automate repetitive tasks across apps.
+
+Real estate listing automation workflow [29:53](https://www.loom.com/share/REDACTED?t=1793)
+
+* Member B described uploading photos to a folder, then recreating listings on StreetEasy; goal is to automate re-listing and avoid manual repetition.
+* Recommended solution: use agents with computer use enabled, store photos in an accessible drive (e.g., Google Drive), and either instruct an agent or record a skill to perform the upload and listing creation.
+* Process: save credentials in the agent's browser context so the agent can log in and perform uploads; provide the old listing link or context for re-creating listings later.
+* After validation, convert the working workflow into a shareable skill and upload to GitHub to offer to other agents/clients.
+
+Delivering agent-based services via cloud vps (orgo) and business packaging [34:14](https://www.loom.com/share/REDACTED?t=2054)
+
+* Discussed selling a cloud VPS (Orgo) instance instead of physical hardware (Mac Mini) to host always-on agents for clients.
+* Orgo and similar VPS offerings provide persistent compute where agents run 24/7 and teammates can share access; agents then use client tools (e.g., GoHighLevel) to perform tasks like content publishing.
+* Business model: charge for the always-on agent plus defined workflows (deliverable is the agent and its tasks), ensuring clarity on what the agent does; the VPS is the runtime, not the CRM.
+* Recommendation: define specific workflows the agent will perform (content creation, publishing, automation) before selling the service; use Orgo to host agents and integrate with client platforms.
+
+Course recommendation and onboarding guidance. [39:34](https://www.loom.com/share/REDACTED?t=2374)
+
+* Recommend new users learn the base skill set and complete provided pre-work materials before advanced topics.
+* Advise completing the ChatGPT course first, then the Hermes course; ignore cloud topics initially.
+* Emphasize there is a steep learning curve and participants should ask for clarification when confused.
+
+How to provide hermes for users without always-on mac minis. [40:12](https://www.loom.com/share/REDACTED?t=2412)
+
+* If a client lacks an always-on Mac, host Hermes on a cloud VPS or specialized service (examples: Orgo, Bizazzle) running 24/7.
+* Install Hermes on the cloud machine the same way as on a Mac Mini; users can access that machine (including from phone) via the provider UI.
+* Hermes accesses calendars, email, messaging, and other services through Composio connectors, so the physical location of Hermes does not matter as long as connectors are authorized.
+* For iMessage/Photon and Telegram: create Photon accounts and link to Hermes; Telegram remains required for quick access and texting the agent.
+
+Packaging, pricing, and operational workflow for selling hermes-hosted services. [43:40](https://www.loom.com/share/REDACTED?t=2620)
+
+* Offer a cloud-hosted package (buy VPS/Orgo subscription) and upcharge clients (example pricing suggestion: $100/month) for setup and support.
+* Ensure each client owns their Composio account using their email so data remains walled off from the seller.
+* Connect the Hermes instance inside the cloud host to the client's Composio account to grant Hermes access to client services.
+* Provide a one-hour setup/support session to connect email/credentials and explain operations to clients.
+
+Security, access control, and support model considerations. [46:44](https://www.loom.com/share/REDACTED?t=2804)
+
+* Clients should retain ownership of Composio accounts to prevent seller access to private data.
+* Sellers can be granted limited Orgo access for troubleshooting, or clients can provide temporary access when support is needed.
+* Configure Hermes to respond only to the client's phone number to limit cross-account operations.
+* Offer ongoing paid support for maintenance and break-fix; document preferences for access levels per client.
+
+Supporting ipad-native users and remote desktop solutions. [52:59](https://www.loom.com/share/REDACTED?t=3179)
+
+* For users working on iPads who cannot run Codex locally, provide remote desktop access to a hosted machine (examples: Jump Desktop, remote browser/desktop).
+* Use remote access so the iPad user can interact with the same environment the seller uses, eliminating the mediator role.
+* For workflows that include screenshots and comments, use a three-step flow (screen grab, comment, upload to collaboration tool like Buzz) when necessary.
+
+Automation for ad campaigns: tool recommendations and implementation path. [56:43](https://www.loom.com/share/REDACTED?t=3403)
+
+* Gemini Spark is not recommended for automation; Codex (or ChatGPT work with Codex clarity) should be used for browser automation and CLI-capable tasks.
+* Use Codex's browser automation to control manager accounts and perform tasks that would otherwise require manual sheet exports and Ads Editor interactions.
+* If native Windows apps (e.g., Ads Editor) are involved, run them inside a cloud-hosted desktop (Orgo/VPS) so automation can operate 24/7.
+* Define clear, end-to-end workflows for each 'managing' task, record skills, and schedule automation runs to scale client campaigns.
+
+File storage, retrieval optimization, and meeting close / next offerings. [01:08:45](https://www.loom.com/share/REDACTED?t=4125)
+
+* For large local file stores (NAS), implement a RAG-capable index (example: SMFS / Super Memory File System) so Hermes agents can semantically search and retrieve relevant files without token exhaustion.
+* Use local desktop hosting of Hermes if the desktop is always on and stores large gigabytes of content to avoid moving files to VPS.
+* Reinforce use of buddy/support system: codecs or support contacts can fix Hermes remotely when agent failures occur.
+* Next steps: participants should complete pre-work, follow the recommended course sequence (ChatGPT then Hermes), consider SMFS for file search, and watch for upcoming courses (Jev and YouTube + AI).
+</script>
+<script id="engine">/* Lesson engine: draws a clickable visual lesson from a lesson plan (JSON).
+   Used by the Lesson Lens page and copied into every downloaded lesson. */
+window.LessonEngine = (() => {
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ts = s => { s = Math.max(0, Math.round(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/* ---------- finding the ideas that connect things ---------- */
+const STOP = new Set(('the this that these those a an and or but if for use using uses offer provide ensure configure recommend recommended recommendation advice advise suggested suggestion practical steps step process key caution concern goal emphasis emphasize next after install supported demonstrated clarified discussed introduced reiteration operational business sellers seller clients client participants users user agents agent it its in on at to of with from by via as is are was were be when where while what who how why then also each every all any some most more less new not no yes example examples level summary action items meeting reinforce define create connect store save hire implement charge require reflect structure split avoid prefer run ask set build make post reach orgo-like there here they we you i our your their he she his her one two three four five first second last only just very so such may might can could should would will must do does did done has have had get got go goes went include includes including both either neither other another same different many much few several large small big high low fast slow good bad best better worst worse true false free paid always never often sometimes usually maybe perhaps still yet even though although because since until unless whether ok okay').split(' '));
+
+function findConcepts(L) {
+  const found = new Map();
+  const add = (name, topic) => {
+    name = name.replace(/['’]s$/, '').replace(/[.,:;]+$/, '').trim();
+    const words = name.split(/\s+/);
+    while (words.length && STOP.has(words[0].toLowerCase())) words.shift();
+    while (words.length && STOP.has(words[words.length - 1].toLowerCase())) words.pop();
+    name = words.join(' ');
+    if (name.length < 2 || /^\d/.test(name) || STOP.has(name.toLowerCase())) return;
+    const k = name.toLowerCase();
+    if (!found.has(k)) found.set(k, { name, topics: new Set(), n: 0 });
+    const f = found.get(k); f.topics.add(topic); f.n++;
+  };
+  forEachText(L, (text, topic, isTitle) => {
+    if (isTitle) return; // headings are often lower case or title case, so they don't decide what an idea is
+    for (const sentence of text.split(/(?<=[.!?;:])\s+|\n+/)) {
+      const re = /\b[A-Z][\w.'’]*(?:\s+(?:[A-Z][\w.'’]*|\d[\w.]*))*/g;
+      let m;
+      while ((m = re.exec(sentence))) {
+        const atStart = sentence.slice(0, m.index).trim() === '';
+        const one = !/\s/.test(m[0]);
+        if (atStart && one && !/[A-Z].*[A-Z]/.test(m[0]) && !(L._known || new Set()).has(m[0].toLowerCase())) {
+          // a capitalised first word only counts if it is capitalised elsewhere too
+          const k = m[0].replace(/['’]s$/, '').toLowerCase();
+          if (!(found.has(k))) { (L._pending ||= []).push([m[0], topic]); continue; }
+        }
+        add(m[0], topic);
+      }
+    }
+  });
+  for (const [w, topic] of L._pending || []) { const k = w.replace(/['’]s$/, '').toLowerCase(); if (found.has(k)) add(w, topic); }
+  delete L._pending;
+  // count real use across all text (case-insensitive unless it is an acronym)
+  const all = [];
+  forEachText(L, (text, topic, isTitle) => all.push([text, topic, isTitle]));
+  const out = [];
+  for (const f of found.values()) {
+    const re = conceptRe(f.name), reT = conceptRe(f.name, true);
+    const topics = new Set(); let n = 0;
+    for (const [text, topic, isTitle] of all) { const c = (text.match(isTitle ? reT : re) || []).length; if (c) { topics.add(topic); n += c; } }
+    if (topics.size >= 2 || n >= 3) out.push({ name: f.name, n, topics: topics.size });
+  }
+  // drop long names whose first word is already an idea and that barely appear
+  const keys = new Set(out.map(o => o.name.toLowerCase()));
+  return out.filter(o => !(/\s/.test(o.name) && keys.has(o.name.split(/\s+/)[0].toLowerCase()) && o.topics < 2))
+            .sort((a, b) => b.topics - a.topics || b.n - a.n).slice(0, 40);
+}
+function conceptRe(name, anyCase) {
+  // match the idea as written (so "Teams" the app is not confused with "teams"); headings may be lower case
+  return new RegExp('(?<![\\w])' + reEsc(name) + '(?![\\w])', anyCase && name !== name.toUpperCase() ? 'gi' : 'g');
+}
+function forEachText(L, fn) {
+  L.chapters.forEach((ch, ci) => ch.topics.forEach((tp, ti) => {
+    const key = ci + '.' + ti;
+    fn(tp.title, key, true);
+    tp.items.forEach(it => { fn(it.text || '', key); (it.steps || []).forEach(s => fn((s.label || '') + ' ' + (s.text || ''), key)); });
+  }));
+}
+
+/* ---------- drawing ---------- */
+function render(L, root) {
+  L.concepts = (L.concepts && L.concepts.length ? L.concepts : findConcepts(L));
+  const concepts = L.concepts.map(c => ({ ...c, key: c.name.toLowerCase(), re: conceptRe(c.name) }))
+    .sort((a, b) => b.name.length - a.name.length);
+  const REG = {}; let seq = 0;
+  const loomAt = t => (L.loom && t != null) ? `${L.loom}${L.loom.includes('?') ? '&' : '?'}t=${Math.round(t)}` : null;
+  const ideasIn = text => concepts.filter(c => { c.re.lastIndex = 0; return c.re.test(text); }).map(c => c.key);
+  const mark = text => {
+    // wrap each idea in a clickable span, longest names first, never inside another span
+    let html = esc(text);
+    const taken = [];
+    const hits = [];
+    for (const c of concepts) {
+      const re = new RegExp(c.re.source, c.re.flags);
+      let m;
+      while ((m = re.exec(html))) {
+        const a = m.index, b = a + m[0].length;
+        if (taken.some(([x, y]) => a < y && b > x)) continue;
+        if (/&[a-z#0-9]*$/i.test(html.slice(Math.max(0, a - 8), a))) continue;
+        taken.push([a, b]); hits.push([a, b, c.key]);
+      }
+    }
+    hits.sort((p, q) => q[0] - p[0]);
+    for (const [a, b, k] of hits) html = html.slice(0, a) + `<span class="cx" data-c="${esc(k)}">` + html.slice(a, b) + '</span>' + html.slice(b);
+    return html;
+  };
+  const reg = (o) => { const id = 'x' + (++seq); REG[id] = o; o.id = id; o.ideas = ideasIn((o.title || '') + ' ' + (o.text || '')); return id; };
+
+  // chapter durations for the time chart
+  const topicsFlat = [];
+  L.chapters.forEach((ch, ci) => { ch.id = ch.id || 'part' + (ci + 1); ch.topics.forEach(tp => topicsFlat.push({ tp, ci })); });
+  const timed = topicsFlat.filter(x => x.tp.t != null).sort((a, b) => a.tp.t - b.tp.t);
+  const endT = Math.max(...(L.actions || []).map(a => a.t || 0), ...(timed.length ? [timed[timed.length - 1].tp.t + 120] : [0]));
+  timed.forEach((x, i) => { x.tp._dur = Math.max(30, (i + 1 < timed.length ? timed[i + 1].tp.t : endT) - x.tp.t); });
+  L.chapters.forEach(ch => { ch._dur = ch.topics.reduce((s, tp) => s + (tp._dur || 0), 0); ch._t = Math.min(...ch.topics.map(tp => tp.t ?? 1e9)); });
+
+  // which chapter each commitment belongs to
+  (L.actions || []).forEach(a => {
+    let best = null;
+    for (const x of timed) if (a.t != null && x.tp.t <= a.t) best = x;
+    a._ci = best ? best.ci : null;
+  });
+
+  const P = [];
+  const watch = t => { const u = loomAt(t); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Watch ${ts(t)}</a>` : ''; };
+  const pillFor = { do: ['good', 'Do this'], avoid: ['bad', 'Watch out'], fact: ['', 'Key point'], number: ['watch', 'Number'], steps: ['', 'Steps'] };
+
+  P.push(`<div class="wrap"><div class="meta">${esc(L.kicker || 'Visual lesson')}${L.loom ? ` · <a href="${esc(L.loom)}" target="_blank" rel="noopener">Open the recording</a>` : ''}${endT ? ` · about ${Math.round(endT / 60)} minutes` : ''}</div><h1>${esc(L.title)}</h1></div>`);
+  P.push(`<nav><a href="#map">The big picture</a>${L.chapters.map((ch, i) => `<a href="#${ch.id}">${i + 1}. ${esc(ch.title)}</a>`).join('')}<a href="#path">Your next steps</a></nav><div class="wrap">`);
+
+  /* big picture */
+  P.push(`<section id="map" style="border-top:0;margin-top:0;padding-top:28px"><div class="sh"><h2>The big picture: how it all connects</h2></div>`);
+  P.push(`<p class="hint"><b>Everything is clickable.</b> Click any box, part, bar or <span class="cx demo">highlighted idea</span> to open an explanation, jump to that moment in the recording, and light up what it connects to.</p>`);
+  if (L.summary) P.push(`<p class="lead">${mark(L.summary)}</p>`);
+  P.push(`<div class="stack">`);
+  [...L.chapters].reverse().forEach((ch, ri) => {
+    const i = L.chapters.length - 1 - ri;
+    const id = reg({ kind: 'chapter', title: ch.title, text: ch.lead || '', t: ch._t, ci: i, section: 'The big picture' });
+    P.push(`<div class="floor ex" data-id="${id}" style="margin-inline:${ri * 2}%"><span class="v">Part ${i + 1}</span><b>${esc(ch.title)}</b><span>${esc(trim(ch.lead || '', 110))}</span></div>`);
+  });
+  P.push(`</div><p class="base">Each part builds on the one below it. Click a part for its story, or use the menu above to jump.</p>`);
+  if (L.thread) P.push(`<div class="thread"><b>The thread that ties it together:</b> ${mark(L.thread)}</div>`);
+
+  // ideas chart + web + time donut
+  const topIdeas = [...L.concepts].sort((a, b) => b.topics - a.topics || b.n - a.n).slice(0, 10);
+  const maxT = Math.max(1, ...topIdeas.map(c => c.topics));
+  P.push(`<div class="split" style="margin-top:22px"><div class="card"><h3 style="margin-top:0">The ideas that tie the most topics together</h3><div class="bars">`);
+  topIdeas.forEach(c => {
+    P.push(`<div class="brow ex" data-idea="${esc(c.name.toLowerCase())}"><span class="bl">${esc(c.name)}</span><span class="bt"><span class="bf" style="width:${(c.topics / maxT * 100).toFixed(1)}%"></span></span><span class="bn">${c.topics}</span></div>`);
+  });
+  P.push(`</div><p class="small">Bar length is how many topics mention the idea. Click one to see every place it shows up.</p></div>`);
+  P.push(`<div class="card"><h3 style="margin-top:0">How the parts connect</h3>${web(L, concepts)}<p class="small">A line means two parts share ideas. Thicker means more shared. Click a dot to jump there.</p></div></div>`);
+  if (endT > 0 && timed.length) P.push(`<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Where the time went</h3>${donut(L)}</div>`);
+  P.push(`</section>`);
+
+  /* chapters */
+  L.chapters.forEach((ch, ci) => {
+    P.push(`<section id="${ch.id}"><div class="sh"><h2>Part ${ci + 1}: ${esc(ch.title)}</h2><span class="w">${ch.topics.filter(t => t.t != null).map(t => watch(t.t)).join(' · ')}</span></div>`);
+    if (ch.lead) P.push(`<p class="lead">${mark(ch.lead)}</p>`);
+    ch.topics.forEach(tp => {
+      const sec = `Part ${ci + 1}`;
+      P.push(`<h3>${esc(tp.title)}${tp.t != null ? ` <small class="tt">${watch(tp.t)}</small>` : ''}</h3>`);
+      const by = k => tp.items.filter(i => i.kind === k);
+      for (const it of by('steps')) {
+        if (it.text) P.push(`<p class="small">${mark(it.text)}</p>`);
+        P.push(`<div class="flow">`);
+        it.steps.forEach((s, si) => {
+          const id = reg({ kind: 'step', title: s.label, text: s.text || s.label, t: tp.t, ci, section: sec, topic: tp.title });
+          if (si) P.push(`<span class="ar"></span>`);
+          P.push(`<div class="n ex${si === it.steps.length - 1 ? ' ok' : si === 0 ? ' hot' : ''}" data-id="${id}"><small class="sn">Step ${si + 1}</small><b>${mark(s.label)}</b>${s.text && s.text !== s.label ? `<span>${mark(trim(s.text, 120))}</span>` : ''}</div>`);
+        });
+        P.push(`</div>`);
+      }
+      const nums = by('number');
+      if (nums.length) {
+        P.push(`<div class="tri">`);
+        nums.forEach(it => { const id = reg({ kind: 'number', title: it.num, text: it.text, t: tp.t, ci, section: sec, topic: tp.title }); P.push(`<div class="n hot ex" data-id="${id}"><span class="big">${esc(it.num)}</span>${mark(it.label || trim(it.text, 110))}</div>`); });
+        P.push(`</div>`);
+      }
+      const dos = by('do'), avoids = by('avoid');
+      if (dos.length || avoids.length) {
+        P.push(`<div class="${dos.length && avoids.length ? 'split' : ''}">`);
+        if (dos.length) { P.push(`<div class="org goodc"><span class="pill good">Do this</span><ul class="rules">`); dos.forEach(it => { const id = reg({ kind: 'do', title: it.label, text: it.text, t: tp.t, ci, section: sec, topic: tp.title }); P.push(`<li class="ex" data-id="${id}"><span>${it.label ? `<b>${esc(it.label)}</b> ` : ''}${mark(it.text)}</span></li>`); }); P.push(`</ul></div>`); }
+        if (avoids.length) { P.push(`<div class="org badc"><span class="pill bad">Watch out</span><ul class="rules x">`); avoids.forEach(it => { const id = reg({ kind: 'avoid', title: it.label, text: it.text, t: tp.t, ci, section: sec, topic: tp.title }); P.push(`<li class="ex" data-id="${id}"><span>${it.label ? `<b>${esc(it.label)}</b> ` : ''}${mark(it.text)}</span></li>`); }); P.push(`</ul></div>`); }
+        P.push(`</div>`);
+      }
+      const facts = by('fact');
+      if (facts.length) {
+        P.push(`<div class="tri" style="margin-top:12px">`);
+        facts.forEach(it => { const id = reg({ kind: 'fact', title: it.label, text: it.text, t: tp.t, ci, section: sec, topic: tp.title }); P.push(`<div class="n ex" data-id="${id}">${it.label ? `<b>${esc(it.label)}</b>` : ''}${mark(it.text)}</div>`); });
+        P.push(`</div>`);
+      }
+    });
+    const acts = (L.actions || []).filter(a => a._ci === ci);
+    if (acts.length) {
+      P.push(`<h3>Who committed to something here</h3><div class="chips">`);
+      acts.forEach(a => { const id = reg({ kind: 'action', title: a.who, text: a.what, t: a.t, ci, section: `Part ${ci + 1}` }); P.push(`<span class="chip hot ex" data-id="${id}"><b>${esc(a.who)}</b>: ${esc(trim(a.what, 70))}</span>`); });
+      P.push(`</div>`);
+    }
+    const todo = ch.todo && ch.todo.length ? ch.todo : [];
+    if (todo.length) P.push(`<div class="do"><b>What to do</b><span>${todo.map(mark).join(' ')}</span></div>`);
+    P.push(`</section>`);
+  });
+
+  /* next steps */
+  P.push(`<section id="path"><div class="sh"><h2>Your next steps</h2></div>`);
+  if (L.next && L.next.length) {
+    P.push(`<div class="flow">`);
+    L.next.forEach((s, i) => { const id = reg({ kind: 'next', title: 'Step ' + (i + 1), text: s, section: 'Your next steps' }); if (i) P.push(`<span class="ar"></span>`); P.push(`<div class="n ex${i === 0 ? ' hot' : ''}" data-id="${id}"><small class="sn">Step ${i + 1}</small>${mark(s)}</div>`); });
+    P.push(`</div>`);
+  }
+  if (L.actions && L.actions.length) {
+    const who = {};
+    L.actions.forEach(a => (who[a.who] ||= []).push(a));
+    P.push(`<h3>Who is doing what</h3><div class="who">`);
+    for (const [w, list] of Object.entries(who)) {
+      P.push(`<div class="card"><b>${esc(w)}</b><ul>`);
+      list.forEach(a => { const id = reg({ kind: 'action', title: w, text: a.what, t: a.t, ci: a._ci, section: 'Your next steps' }); P.push(`<li class="ex" data-id="${id}">${esc(a.what)}${a.t != null ? ` <span class="small">(${ts(a.t)})</span>` : ''}</li>`); });
+      P.push(`</ul></div>`);
+    }
+    P.push(`</div>`);
+  }
+  P.push(`</section><footer>${esc(L.footer || 'Made with Lesson Lens from the transcript you pasted.')}${L.loom ? ' Every "Watch" link jumps to that moment in the recording.' : ''}</footer></div>`);
+  P.push(`<aside id="dr" aria-hidden="true" role="dialog" aria-label="Explanation"><button id="dx" aria-label="Close">×</button><div class="dk" id="dsec"></div><h3 id="dt"></h3><p id="dp"></p><a id="dw" target="_blank" rel="noopener"></a><div id="drw"><div class="dk">Connected to</div><div id="drl"></div></div></aside>`);
+  root.innerHTML = P.join('');
+
+  /* ---------- clicking ---------- */
+  const $ = s => root.querySelector(s);
+  const dr = $('#dr');
+  root.querySelectorAll('.ex').forEach(e => { e.tabIndex = 0; e.setAttribute('role', 'button'); });
+  const clear = () => root.querySelectorAll('.sel,.rel').forEach(e => e.classList.remove('sel', 'rel'));
+  const elOf = id => root.querySelector(`[data-id="${id}"]`);
+  const go = el => { el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); };
+  const related = o => {
+    const score = [];
+    for (const r of Object.values(REG)) {
+      if (r === o || r.kind === 'chapter') continue;
+      const shared = r.ideas.filter(k => o.ideas.includes(k));
+      if (shared.length) score.push([shared.length + (r.ci !== o.ci ? 0.5 : 0), r, shared]);
+    }
+    return score.sort((a, b) => b[0] - a[0]).slice(0, 6);
+  };
+  const openDrawer = (sec, title, text, t, links) => {
+    $('#dsec').textContent = sec || '';
+    $('#dt').textContent = title || '';
+    $('#dp').innerHTML = text;
+    const w = $('#dw'), u = loomAt(t);
+    if (u) { w.href = u; w.textContent = `Watch this in the recording at ${ts(t)}`; w.style.display = ''; } else w.style.display = 'none';
+    const box = $('#drl'); box.innerHTML = '';
+    $('#drw').style.display = links.length ? '' : 'none';
+    for (const [label, el, onOpen] of links) {
+      if (el) el.classList.add('rel');
+      const b = document.createElement('button'); b.textContent = label;
+      b.onclick = () => { if (el) go(el); onOpen && onOpen(); };
+      box.appendChild(b);
+    }
+    dr.classList.add('on'); dr.setAttribute('aria-hidden', 'false');
+  };
+  const openItem = id => {
+    const o = REG[id]; if (!o) return;
+    clear(); const me = elOf(id); if (me) me.classList.add('sel');
+    if (o.kind === 'chapter') {
+      const ch = L.chapters[o.ci];
+      const shared = sharedIdeas(L, concepts);
+      const links = [[`Go to Part ${o.ci + 1}`, root.querySelector('#' + ch.id), null]];
+      shared.filter(s => s.a === o.ci || s.b === o.ci).sort((x, y) => y.ideas.length - x.ideas.length).slice(0, 4).forEach(s => {
+        const other = s.a === o.ci ? s.b : s.a;
+        links.push([`Part ${other + 1} shares ${s.ideas.slice(0, 3).join(', ')}`, root.querySelector('#' + L.chapters[other].id), null]);
+      });
+      openDrawer('The big picture', `Part ${o.ci + 1}: ${ch.title}`, mark(ch.lead || '') + `<br><br><span class="small">${ch.topics.length} topic${ch.topics.length > 1 ? 's' : ''}: ${ch.topics.map(t => esc(t.title)).join('; ')}</span>`, ch._t, links);
+      return;
+    }
+    const rel = related(o).map(([, r, shared]) => [`${trim(r.title || r.text, 48)} · ${r.section}`, elOf(r.id), () => openItem(r.id)]);
+    const label = o.title || ({ do: 'Do this', avoid: 'Watch out', fact: 'Key point', step: 'Step', number: 'Number', action: 'Commitment', next: 'Next step' })[o.kind];
+    const body = mark(o.text) + (o.topic ? `<br><br><span class="small">From the topic "${esc(o.topic)}".</span>` : '') + (o.ideas.length ? `<br><span class="small">Ideas in this: ${o.ideas.map(k => `<span class="cx" data-c="${esc(k)}">${esc(conceptName(concepts, k))}</span>`).join(', ')}</span>` : '');
+    openDrawer(o.section, label, body, o.t, rel);
+  };
+  const openIdea = k => {
+    clear();
+    const hits = Object.values(REG).filter(r => r.kind !== 'chapter' && r.ideas.includes(k));
+    root.querySelectorAll(`.cx[data-c="${CSS.escape(k)}"]`).forEach(e => e.classList.add('rel'));
+    const parts = [...new Set(hits.map(h => h.ci).filter(x => x != null))].sort((a, b) => a - b);
+    const name = conceptName(concepts, k);
+    openDrawer('An idea that connects', name, `<b>${esc(name)}</b> comes up in ${hits.length} place${hits.length === 1 ? '' : 's'}${parts.length ? `, across ${parts.length} part${parts.length > 1 ? 's' : ''} of this lesson (${parts.map(p => 'Part ' + (p + 1)).join(', ')})` : ''}. Every mention is now outlined on the page. Pick one below to jump to it.`, hits[0] && hits[0].t, hits.slice(0, 12).map(h => [`${trim(h.title || h.text, 48)} · ${h.section}`, elOf(h.id), () => openItem(h.id)]));
+  };
+  const closeDrawer = () => { dr.classList.remove('on'); dr.setAttribute('aria-hidden', 'true'); clear(); };
+  root.addEventListener('click', ev => {
+    const a = ev.target.closest('a'); if (a && !a.closest('nav') && a.getAttribute('href')?.startsWith('http')) return;
+    const cx = ev.target.closest('.cx:not(.demo)'); if (cx) { ev.preventDefault(); openIdea(cx.dataset.c); return; }
+    const idea = ev.target.closest('[data-idea]'); if (idea) { openIdea(idea.dataset.idea); return; }
+    const node = ev.target.closest('[data-goto]'); if (node) { const s = root.querySelector('#' + node.dataset.goto); if (s) s.scrollIntoView({ behavior: 'smooth' }); return; }
+    const e = ev.target.closest('.ex'); if (e && e.dataset.id) { openItem(e.dataset.id); return; }
+    if (ev.target.closest('#dx') || !ev.target.closest('#dr')) closeDrawer();
+  });
+  root.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape') closeDrawer();
+    const e = ev.target.closest && ev.target.closest('.ex,[data-goto]');
+    if (e && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); e.click(); }
+  });
+}
+
+function conceptName(concepts, k) { const c = concepts.find(c => c.key === k); return c ? c.name : k; }
+function trim(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, s.lastIndexOf(' ', n - 1) > n * 0.6 ? s.lastIndexOf(' ', n - 1) : n - 1) + '…' : s; }
+
+function chapterIdeas(L, concepts) {
+  return L.chapters.map(ch => {
+    const text = ch.topics.map(tp => tp.title + ' ' + tp.items.map(i => (i.text || '') + ' ' + (i.steps || []).map(s => s.label + ' ' + (s.text || '')).join(' ')).join(' ')).join(' ');
+    return new Set(concepts.filter(c => { const r = new RegExp(c.re.source, c.re.flags); return r.test(text); }).map(c => c.name));
+  });
+}
+function sharedIdeas(L, concepts) {
+  const sets = chapterIdeas(L, concepts), out = [];
+  for (let a = 0; a < sets.length; a++) for (let b = a + 1; b < sets.length; b++) {
+    const ideas = [...sets[a]].filter(x => sets[b].has(x));
+    if (ideas.length) out.push({ a, b, ideas });
+  }
+  return out;
+}
+function web(L, concepts) {
+  const n = L.chapters.length, W = 560, H = 320, cx = W / 2, cy = H / 2, RX = W / 2 - 170, RY = H / 2 - 48;
+  const pos = L.chapters.map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + RX * Math.cos(a), cy + RY * Math.sin(a)]; });
+  const links = sharedIdeas(L, concepts);
+  const maxL = Math.max(1, ...links.map(l => l.ideas.length));
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="web" role="img" aria-label="How the parts connect">`;
+  for (const l of links) {
+    const [x1, y1] = pos[l.a], [x2, y2] = pos[l.b];
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${(1 + 5 * l.ideas.length / maxL).toFixed(1)}"><title>Parts ${l.a + 1} and ${l.b + 1} share: ${esc(l.ideas.join(', '))}</title></line>`;
+  }
+  L.chapters.forEach((ch, i) => {
+    const [x, y] = pos[i];
+    const anchor = x < cx - 10 ? 'end' : x > cx + 10 ? 'start' : 'middle';
+    const dx = anchor === 'end' ? -18 : anchor === 'start' ? 18 : 0, dy = anchor === 'middle' ? (y < cy ? -20 : 28) : 5;
+    s += `<g class="nd" data-goto="${ch.id}" tabindex="0" role="button"><circle cx="${x}" cy="${y}" r="13"/><text x="${x}" y="${y + 5}" text-anchor="middle" class="num">${i + 1}</text><text x="${x + dx}" y="${y + dy}" text-anchor="${anchor}" class="lbl">${esc(trim(ch.title, 24))}</text></g>`;
+  });
+  return s + `</svg>`;
+}
+function donut(L) {
+  const total = L.chapters.reduce((s, c) => s + (c._dur || 0), 0) || 1;
+  const cols = ['#d97757', '#c6613f', '#e8a589', '#8f6f5f', '#b8b0a6', '#6b9080', '#a3b8c2', '#d4b483'];
+  let a0 = -Math.PI / 2, s = `<div class="dn"><svg viewBox="0 0 200 200" role="img" aria-label="Minutes per part">`;
+  const legend = [];
+  L.chapters.forEach((ch, i) => {
+    const frac = (ch._dur || 0) / total; if (!frac) return;
+    const a1 = a0 + frac * 2 * Math.PI, big = frac > .5 ? 1 : 0;
+    const p = (a, r) => [100 + r * Math.cos(a), 100 + r * Math.sin(a)];
+    const [x0, y0] = p(a0, 90), [x1, y1] = p(a1, 90), [x2, y2] = p(a1, 55), [x3, y3] = p(a0, 55);
+    s += `<path data-goto="${ch.id}" fill="${cols[i % cols.length]}" d="M${x0} ${y0}A90 90 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A55 55 0 ${big} 0 ${x3} ${y3}Z"><title>Part ${i + 1}: ${Math.round(ch._dur / 60)} min</title></path>`;
+    legend.push(`<div class="lg" data-goto="${ch.id}" tabindex="0" role="button"><i style="background:${cols[i % cols.length]}"></i><span>Part ${i + 1}: ${esc(ch.title)}</span><b>${Math.max(1, Math.round(ch._dur / 60))} min</b></div>`);
+    a0 = a1;
+  });
+  return s + `<text x="100" y="98" text-anchor="middle" class="dt1">${Math.round(total / 60)}</text><text x="100" y="118" text-anchor="middle" class="dt2">minutes</text></svg><div class="lgs">${legend.join('')}<p class="small">Click a slice or a row to jump to that part.</p></div></div>`;
+}
+
+return { render, findConcepts, esc, ts };
+})();
+</script>
+<script>/* Quick mode: turns a pasted Loom summary (or any transcript) into a lesson plan
+   right in the browser. No account, no internet needed. */
+window.QuickLesson = (() => {
+const toSec = s => { const p = s.split(':').map(Number); return p.reduce((a, b) => a * 60 + b, 0); };
+const TIME = /^\d{1,2}:\d{2}(?::\d{2})?$/;
+const LOOM = /https?:\/\/(?:www\.)?loom\.com\/share\/[a-z0-9]+/i;
+const HEAD = /^#{0,4}\s*(.+?)\s*\[(\d{1,2}:\d{2}(?::\d{2})?)\]\((https?:[^)]+)\)\s*$/;
+const HEAD2 = /^#{0,4}\s*(.+?)\s*[\[(](\d{1,2}:\d{2}(?::\d{2})?)[\])]\s*$/;
+const BULLET = /^\s*(?:[*\-•–]|\d+[.)])\s+(.*)$/;
+
+const PREFIX = /^(steps?|process|recommended solution|recommended architecture|recommendation|recommend|advice given|advice|suggested approach|practical suggestion|practical tip|practical|caution|concern|key challenge|goal|business model|operational implication|reiteration|emphasis|next steps?)\s*:\s*/i;
+const AVOID = /\b(avoid|not recommended|caution|concern|don'?t|do not|never|lacks|experimental|risk|undercut)/i;
+const DO = /^(recommend|advice|advise|suggest|use |ensure|configure|offer|provide|define|install|implement|connect|hire|reinforce|emphasi|practical|if |for |store|save|create|charge|require|reflect|consider|set up|turn |pick|start|keep|make|build|structure|split|after validation)|\bshould\b/i;
+const NUMBER = /\$\s?[\d,.]+(?:\s*(?:k|m|million|thousand))?(?:\s*\/\s*(?:month|mo|year|yr))?|\b\d+(?:\.\d+)?\s?%|\b24\/7\b|\b(?:one|two|three|four|five|\d+)-(?:hour|day|week|month|year)\b/gi;
+
+function parse(raw, opts = {}) {
+  const text = raw.replace(/\r/g, '');
+  const lines = text.split('\n').map(l => l.trim());
+  const loomM = text.match(LOOM);
+  const L = { title: opts.title || '', loom: loomM ? loomM[0] : (opts.loom || ''), summary: '', chapters: [], actions: [], next: [], kicker: 'Visual lesson · made in Quick mode' };
+
+  // 1. find topics (headings with a time) and their bullets
+  const topics = [];
+  let mode = 'start', owner = null, pendingT = null, summary = [];
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (!l) continue;
+    if (/^#*\s*action items?:?$/i.test(l)) { mode = 'actions'; continue; }
+    if (/^#*\s*summary:?$/i.test(l)) { mode = 'summary'; continue; }
+    const h = l.match(HEAD) || (!BULLET.test(l) && l.length < 140 && l.match(HEAD2));
+    if (h && h[1].length > 2) { topics.push({ title: tidyTitle(h[1]), t: toSec(h[2]), lines: [] }); mode = 'topic'; continue; }
+    if (mode === 'actions') {
+      if (TIME.test(l)) { pendingT = toSec(l); continue; }
+      const b = l.match(BULLET);
+      if (pendingT != null || b) { L.actions.push({ who: owner || 'Someone', what: (b ? b[1] : l), t: pendingT }); pendingT = null; continue; }
+      owner = titleCase(l.replace(/\s*\(.*\)\s*$/, ''));
+      continue;
+    }
+    if (mode === 'summary') { summary.push(l); continue; }
+    if (mode === 'topic') { const b = l.match(BULLET); topics[topics.length - 1].lines.push(b ? b[1] : l); continue; }
+    summary.push(l);
+  }
+  L.summary = summary.join(' ').trim();
+
+  // 2. no headings? treat it as a raw transcript and cut it into chunks
+  if (!topics.length) topics.push(...chunkRaw(text));
+  if (!L.summary && topics.length) L.summary = topics[0].lines.slice(0, 2).join(' ');
+
+  // 3. sort each topic's lines into steps, numbers, do, watch out, key points
+  for (const tp of topics) {
+    tp.items = [];
+    for (const line of tp.lines) {
+      const prefix = (line.match(PREFIX) || [])[1] || '';
+      const body = line.replace(PREFIX, '').trim();
+      const p = prefix.toLowerCase();
+      if (/^next steps?$/.test(p)) { L.next = splitList(body).map(cap); continue; }
+      const steps = stepsFrom(p, body);
+      if (steps) { tp.items.push({ kind: 'steps', text: '', steps }); continue; }
+      const nums = body.match(NUMBER);
+      if (nums && /\$|%/.test(nums.join(' '))) {
+        tp.items.push({ kind: 'number', num: nums.find(n => /\$|%/.test(n)).replace(/\s+/g, ''), text: cap(body) });
+        // keep the rest of the sentence as advice too, when it is advice
+        if (DO.test(body) || /^(recommend|advice)/.test(p)) tp.items.push({ kind: 'do', text: cap(body) });
+        continue;
+      }
+      let kind = 'fact';
+      if (/^(caution|concern|key challenge)/.test(p) || (AVOID.test(body) && !/^(recommend|advice)/.test(p) && !DO.test(body))) kind = 'avoid';
+      else if (/^(recommend|advice|suggested|practical|recommended)/.test(p) || DO.test(body)) kind = 'do';
+      if (/^(recommendation|advice)/.test(p) && /\bavoid\b/i.test(body)) {
+        // "avoid X; do Y" -> split into a watch-out and the advice
+        const parts = body.split(/;\s*/);
+        parts.forEach(s => tp.items.push({ kind: /\bavoid\b/i.test(s) ? 'avoid' : 'do', text: cap(s) }));
+        continue;
+      }
+      tp.items.push({ kind, text: cap(body), label: labelFor(p) });
+    }
+  }
+
+  // 4. group related topics into a few parts, using the ideas they share
+  L.chapters = topics.map(tp => ({ title: tp.title, topics: [tp] }));
+  const concepts = window.LessonEngine.findConcepts({ chapters: topics.map(tp => ({ topics: [tp] })) });
+  L.chapters = group(topics, concepts);
+  L.concepts = concepts;
+  L.chapters.forEach(ch => {
+    const firstFact = ch.topics.flatMap(t => t.items).find(i => i.kind !== 'steps');
+    ch.lead = firstFact ? firstFact.text : '';
+    const dos = ch.topics.flatMap(t => t.items).filter(i => i.kind === 'do');
+    ch.todo = dos.slice(0, 2).map(i => i.text);
+  });
+  if (!L.title) L.title = guessTitle(L, concepts);
+  delete L.concepts; // let the engine recount ideas over the final layout
+  return L;
+}
+
+function stepsFrom(p, body) {
+  let list = null;
+  const paren = body.match(/\b(?:two|three|four|five|\d)-step[^()]*\(([^)]+)\)/i);
+  if (/^(steps?|process)$/.test(p)) list = splitList(body);
+  else if (paren) list = splitList(paren[1]);
+  else if (/^recommended solution$/.test(p)) list = splitList(body);
+  if (!list || list.length < 2) return null;
+  return list.map(s => ({ label: cap(shorten(s)), text: cap(s) }));
+}
+function splitList(s) {
+  const out = []; let depth = 0, cur = '';
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '(') depth++; if (c === ')') depth = Math.max(0, depth - 1);
+    if (!depth && (c === ',' || c === ';')) { out.push(cur); cur = ''; continue; }
+    cur += c;
+  }
+  out.push(cur);
+  return out.flatMap(x => x.includes('(') ? [x] : x.split(/\s+then\s+/i)).map(x => x.trim().replace(/^(and|or|then)\s+/i, '').replace(/\.$/, '')).filter(x => x.length > 2);
+}
+function shorten(s) {
+  s = s.replace(/\s*\([^)]*\)/g, '').replace(/\s+(so that|so|to allow|for sharing|in order to)\b.*$/i, '').trim();
+  const w = s.split(/\s+/);
+  return w.length > 7 ? w.slice(0, 7).join(' ') + '…' : s;
+}
+function labelFor(p) {
+  return ({ 'key challenge': 'The big question:', goal: 'The goal:', 'business model': 'How it makes money:', 'operational implication': 'What it means for your team:', caution: 'Caution:', concern: 'The worry:', reiteration: 'Remember:' })[p] || '';
+}
+function cap(s) { s = String(s || '').trim(); return s ? s[0].toUpperCase() + s.slice(1) : s; }
+function tidyTitle(s) { s = s.replace(/[.:]+$/, '').trim(); return cap(s); }
+function titleCase(s) { return s.replace(/\b[a-z]/g, c => c.toUpperCase()); }
+
+function chunkRaw(text) {
+  // timestamps at line starts, like "12:30 Speaker: words"
+  const out = []; let cur = null;
+  for (const raw of text.split('\n')) {
+    const l = raw.trim(); if (!l) continue;
+    const m = l.match(/^\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?\s*[-–:]?\s*(.*)$/);
+    if (m && (!cur || toSec(m[1]) - cur.t >= 180)) { cur = { title: '', t: toSec(m[1]), lines: [] }; out.push(cur); if (m[2]) cur.lines.push(m[2]); continue; }
+    if (!cur) { cur = { title: '', t: null, lines: [] }; out.push(cur); }
+    cur.lines.push(m ? m[2] : l);
+  }
+  // break long text into sentences, about 6 per topic
+  const res = [];
+  for (const c of out) {
+    const sentences = c.lines.join(' ').replace(/^[A-Z][\w ]{0,30}:\s*/g, '').split(/(?<=[.!?])\s+/).filter(s => s.split(' ').length > 4);
+    for (let i = 0; i < sentences.length; i += 6) {
+      const part = sentences.slice(i, i + 6);
+      res.push({ title: shorten(part[0]).replace(/…$/, ''), t: c.t, lines: part });
+    }
+  }
+  return res.slice(0, 24);
+}
+
+function group(topics, concepts) {
+  const N = topics.length;
+  const text = topics.map(tp => [tp.title, ...tp.lines].join(' '));
+  const esc = n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const has = topics.map((tp, i) => new Set(concepts.filter(c => new RegExp('(?<![\\w])' + esc(c.name) + '(?![\\w])').test(tp.lines.join(' ')) || new RegExp('(?<![\\w])' + esc(c.name) + '(?![\\w])', 'i').test(tp.title)).map(c => c.name)));
+  const df = {}; has.forEach(s => s.forEach(c => df[c] = (df[c] || 0) + 1));
+  const idf = c => Math.log((N + 1) / df[c]);
+  const sim = (A, B) => { let s = 0; for (const a of A) for (const b of B) for (const c of has[a]) if (has[b].has(c)) s += idf(c); return s / (A.length * B.length); };
+  let clusters = topics.map((_, i) => [i]);
+  const target = Math.max(3, Math.min(6, Math.round(N / 3)));
+  while (clusters.length > target) {
+    let best = null;
+    const cap = Math.ceil(N / target) + 1; // keep parts roughly even in size
+    for (let a = 0; a < clusters.length; a++) for (let b = a + 1; b < clusters.length; b++) {
+      if (clusters[a].length + clusters[b].length > cap) continue;
+      // nearby topics get a small nudge so parts read in order
+      const gap = Math.abs(Math.min(...clusters[a]) - Math.min(...clusters[b]));
+      const s = sim(clusters[a], clusters[b]) + (gap <= 1 ? 0.35 : 0);
+      if (!best || s > best[0]) best = [s, a, b];
+    }
+    if (!best || best[0] <= 0) break;
+    clusters[best[1]] = clusters[best[1]].concat(clusters[best[2]]).sort((x, y) => x - y);
+    clusters.splice(best[2], 1);
+  }
+  clusters.sort((a, b) => (topics[a[0]].t ?? a[0]) - (topics[b[0]].t ?? b[0]));
+  return clusters.map(cl => {
+    const tps = cl.map(i => topics[i]);
+    const score = {};
+    cl.forEach(i => has[i].forEach(c => score[c] = (score[c] || 0) + idf(c)));
+    const top = Object.entries(score).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 2);
+    // name the part after its richest topic; the shared ideas go in the subtitle
+    const main = [...tps].sort((a, b) => b.lines.length - a.lines.length)[0];
+    return { title: main.title.replace(/\s*\(.*?\)\s*/g, ' ').trim(), topics: tps, ideas: top };
+  });
+}
+function guessTitle(L, concepts) {
+  const top = concepts.slice(0, 3).map(c => c.name);
+  return top.length ? `What this session teaches about ${top.slice(0, -1).join(', ')}${top.length > 1 ? ' and ' : ''}${top[top.length - 1]}` : 'Your visual lesson';
+}
+return { parse };
+})();
+</script>
+<script>/* Claude mode: asks Claude to read the transcript and write the lesson plan.
+   Your key stays in this browser and is only sent to Anthropic. */
+window.ClaudeLesson = (() => {
+const MODEL = 'claude-opus-5-5';
+const SYSTEM = `You turn a meeting or video transcript into a visual lesson that TEACHES the content, for a busy non-technical business owner.
+Do not describe who spoke when. Explain the processes, how ideas connect, and what to do.
+
+Return ONLY one JSON object, no prose, in exactly this shape:
+{
+ "title": "one sentence that names the single idea tying the session together",
+ "kicker": "Series or meeting name · date if known",
+ "summary": "2-3 plain sentences: what this teaches",
+ "thread": "one sentence: how the parts connect, in order",
+ "chapters": [            // 3 to 6 parts that build on each other, like floors of a building, bottom first
+  {"title": "short plain title (max 6 words)",
+   "lead": "1-2 sentences teaching the core idea of this part",
+   "topics": [
+     {"title": "sub-topic heading", "t": seconds_into_recording_or_null,
+      "items": [
+        {"kind": "steps", "text": "optional one-line intro", "steps": [{"label": "max 6 words", "text": "one sentence"}]},
+        {"kind": "number", "num": "$45,000", "text": "what the number means"},
+        {"kind": "do", "label": "optional 2-4 words", "text": "one clear sentence"},
+        {"kind": "avoid", "label": "optional 2-4 words", "text": "one clear sentence"},
+        {"kind": "fact", "label": "2-5 word headline", "text": "one or two sentences"}
+      ]}
+   ],
+   "todo": ["one concrete action the reader can take this week"]}
+ ],
+ "actions": [{"who": "Name", "what": "commitment", "t": seconds_or_null}],
+ "next": ["learning or action path step 1", "step 2", "..."]
+}
+Rules: use every important fact from the transcript. Prefer "steps" whenever something is a process or how-to. Use "number" for every price, cost, percentage or duration that matters. Use "avoid" for warnings and mistakes. Plain words, no jargon; if a term is unavoidable, explain it in the same sentence. Timestamps: convert mm:ss or h:mm:ss to seconds. Never invent facts.`;
+
+async function make(transcript, key, opts = {}) {
+  const body = {
+    model: MODEL, max_tokens: 16000,
+    output_config: { effort: 'high' },
+    system: SYSTEM,
+    messages: [{ role: 'user', content: (opts.loom ? `Recording link: ${opts.loom}\n\n` : '') + `Transcript:\n\n${transcript}` }],
+  };
+  const call = async (withFallback) => fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-api-key': key,
+      'anthropic-version': '2026-10-21',
+      'anthropic-dangerous-direct-browser-access': 'true',
+      ...(withFallback ? { 'anthropic-beta': 'server-side-fallback-2026-07-01' } : {}),
+    },
+    body: JSON.stringify(withFallback ? { ...body, fallbacks: 'default' } : body),
+  });
+  let res = await call(true);
+  if (res.status === 400) res = await call(false); // older setups may not accept the fallback option
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data.error && data.error.message) || `Claude said no (error ${res.status}).`);
+  if (data.stop_reason === 'refusal') throw new Error('Claude declined to process this transcript.');
+  const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+  const json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
+  let L;
+  try { L = JSON.parse(json); } catch { throw new Error('Claude replied, but not in the lesson format. Try again.'); }
+  if (!L.chapters || !L.chapters.length) throw new Error('Claude returned an empty lesson. Try again.');
+  L.loom = L.loom || opts.loom || '';
+  L.chapters.forEach(ch => (ch.topics || (ch.topics = [])).forEach(tp => (tp.items || (tp.items = [])).forEach(it => { if (it.kind === 'steps' && !Array.isArray(it.steps)) it.steps = []; })));
+  L.kicker = (L.kicker ? L.kicker + ' · ' : '') + 'made in Claude mode';
+  return L;
+}
+return { make, MODEL };
+})();
+</script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const keyrow = $('#keyrow'), msg = $('#msg');
+let current = null;
+const savedKey = localStorage.getItem('lessonLensKey'); if (savedKey) $('#key').value = savedKey;
+document.querySelectorAll('input[name=mode]').forEach(r => r.onchange = () => keyrow.classList.toggle('on', r.value === 'claude' && r.checked));
+const say = (t, err) => { msg.textContent = t; msg.className = err ? 'err' : ''; };
+const show = (L) => {
+  current = L;
+  $('#maker').hidden = true; $('#bar').hidden = false;
+  LessonEngine.render(L, $('#out'));
+  document.title = L.title;
+  window.scrollTo(0, 0);
+};
+async function make(text, isSample) {
+  if (!text.trim()) { say('Paste a transcript first, or try the sample.', true); return; }
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  const opts = { title: $('#ttl').value.trim(), loom: $('#loom').value.trim() };
+  if (isSample && !opts.title) opts.title = 'Claude Club workshop: what the session teaches, and how it connects';
+  try {
+    if (mode === 'claude') {
+      const key = $('#key').value.trim();
+      if (!key) { say('Add your Claude API key, or switch to Quick.', true); return; }
+      localStorage.setItem('lessonLensKey', key);
+      $('#go').disabled = $('#sample').disabled = true;
+      say('Claude is reading the transcript. This takes 1 to 3 minutes…');
+      const L = await ClaudeLesson.make(text, key, opts);
+      if (opts.title) L.title = opts.title;
+      show(L);
+    } else {
+      const L = QuickLesson.parse(text, opts);
+      if (isSample) L.kicker = 'Claude Club workshop · sample run · made in Quick mode';
+      show(L);
+    }
+    say('');
+  } catch (e) { say(e.message || String(e), true); }
+  finally { $('#go').disabled = $('#sample').disabled = false; }
+}
+$('#go').onclick = () => make($('#src').value);
+$('#sample').onclick = () => { $('#src').value = $('#sampleText').textContent.trim(); make($('#src').value, true); };
+$('#back').onclick = () => { $('#out').innerHTML = ''; $('#bar').hidden = true; $('#maker').hidden = false; document.title = 'Lesson Lens'; window.scrollTo(0, 0); };
+$('#dl').onclick = () => {
+  if (!current) return;
+  const data = JSON.stringify(current).replace(/</g, '\\u003c');
+  const html = `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${LessonEngine.esc(current.title)}</title><style>${$('#lesson-css').textContent}</style></head><body><div id="out"></div><script>${$('#engine').textContent}<\/script><script>LessonEngine.render(${data},document.getElementById('out'))<\/script></body></html>`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  a.download = (current.title || 'lesson').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) + '.html';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+if (location.hash === '#sample') $('#sample').click();
+})();
+</script>
+</body></html>

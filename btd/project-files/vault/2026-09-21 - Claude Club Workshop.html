@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Club workshop, Sep 21 2026</title>
+<meta name="claude:search" content="A visual lesson that explains a recorded meeting about AI agents. Diagrams show how a fast classifier pairs with LLMs, how to organise an agent team, how to record reusable skills, where agents run for clients, and how to package and price agent services. Like an illustrated study guide or explainer poster with flowcharts and schematics.">
+<style>
+/* VOICE: patient teacher, illustrated study guide
+   IDEA: a five-floor building, each floor a layer of an agent business, each with its own schematic
+   PICTURE: stacked floors map on top, then flowcharts, org charts, loops and a price bar
+   COLOUR and TYPE: Claude kit, clay marks the thing that matters, green good, red bad; Georgia headings, system sans
+   LAYOUT: header, title, the stack map, then one band per floor, each ending with what to do */
+:root{--bg:#fff;--soft:#f6f5f2;--card:#fff;--text:rgba(0,0,0,.9);--text-2:rgba(0,0,0,.6);--text-3:rgba(0,0,0,.47);--line:rgba(0,0,0,.12);--shadow:0 4px 20px rgba(0,0,0,.075);--clay:#d97757;--clay-strong:#c6613f;--clay-bg:rgba(217,119,87,.12);--good:#006c10;--good-bg:rgba(16,161,34,.12);--bad:#a42528;--bad-bg:rgba(220,60,61,.1);--watch:#794c02;--watch-bg:rgba(251,179,21,.16);--serif:Georgia,"Times New Roman",serif;--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151515;--soft:#1b1b1b;--card:#222;--text:rgba(255,255,255,.93);--text-2:rgba(255,255,255,.6);--text-3:rgba(255,255,255,.42);--line:rgba(255,255,255,.13);--shadow:none;--clay-bg:rgba(217,119,87,.18);--good:#53c556;--bad:#f17778;--watch:#e49c06;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151515;--soft:#1b1b1b;--card:#222;--text:rgba(255,255,255,.93);--text-2:rgba(255,255,255,.6);--text-3:rgba(255,255,255,.42);--line:rgba(255,255,255,.13);--shadow:none;--clay-bg:rgba(217,119,87,.18);--good:#53c556;--bad:#f17778;--watch:#e49c06;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--sans);overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:32px;line-height:1.2;margin:18px 0 22px}
+h2{font-size:26px;line-height:1.25}
+h3{font-size:19px;line-height:1.3;margin:26px 0 12px}
+p{margin:0 0 10px;max-width:68ch}
+a{color:var(--clay-strong)}
+.meta{font-size:13px;color:var(--text-2);border-bottom:1px solid var(--line);padding:14px 0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,16px)}
+nav a{flex:none;font-size:14px;color:var(--text-2);text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid var(--line)}
+nav a:hover{color:var(--text);border-color:var(--clay)}
+section{padding:44px 0 8px;border-top:1px solid var(--line);margin-top:36px}
+.sh{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-bottom:16px}
+.sh .w{font-size:13px;color:var(--text-3)}
+.sh .w a{color:var(--text-2)}
+.lead{font-size:17px;color:var(--text-2);max-width:62ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px}
+/* hero stack */
+.stack{display:grid;gap:8px;margin:0 0 10px}
+.floor{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:center;padding:14px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--text);transition:border-color .15s,transform .15s}
+.floor:hover{border-color:var(--clay);transform:translateX(4px)}
+.floor .v{font:500 13px var(--sans);color:var(--clay-strong)}
+.floor b{font:400 20px/1.2 var(--serif)}
+.floor span{font-size:14px;color:var(--text-2)}
+.floor:nth-child(1){margin-inline:8%;border-color:var(--clay);background:var(--clay-bg)}.floor:nth-child(2){margin-inline:6%}.floor:nth-child(3){margin-inline:4%}.floor:nth-child(4){margin-inline:2%}.floor:nth-child(5){margin-inline:0}
+.base{font-size:13px;color:var(--text-3);text-align:center}
+.thread{margin:18px 0 0;padding:16px 20px;border-left:3px solid var(--clay);background:var(--soft);border-radius:0 12px 12px 0;font-size:17px}
+/* flow diagrams */
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:nowrap;margin:8px 0}
+.n{flex:1 1 0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);font-size:14px;line-height:1.4}
+.n b{display:block;font-size:15px;margin-bottom:3px}
+.n small{display:block;color:var(--text-3);font-size:13px}
+.n.hot{border-color:var(--clay);background:var(--clay-bg)}
+.n.ok{border-color:var(--good);background:var(--good-bg)}
+.n.no{border-color:var(--bad);background:var(--bad-bg)}
+.ar{flex:0 0 34px;display:grid;place-items:center;color:var(--text-3);font-size:20px}
+.ar::before{content:"→"}
+.ar[data-t]{flex-basis:60px;font-size:12px;text-align:center;line-height:1.2}
+.ar[data-t]::before{content:"→\A" attr(data-t);white-space:pre;font-size:13px}
+.big{font:500 40px/1 var(--sans);color:var(--clay-strong);margin:4px 0}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.chip.hot{border-color:var(--clay);color:var(--clay-strong)}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:500}
+.good{color:var(--good);background:var(--good-bg)}.bad{color:var(--bad);background:var(--bad-bg)}.watch{color:var(--watch);background:var(--watch-bg)}
+/* compare table */
+.vs{width:100%;border-collapse:collapse;font-size:15px}
+.vs th,.vs td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.vs th{font:500 14px var(--sans);color:var(--text-2)}
+.vs td:first-child{color:var(--text-3);font-size:13px;width:22%}
+/* org charts */
+.org{display:grid;gap:10px;justify-items:center;padding:16px;border-radius:14px}
+.org.badc{background:var(--bad-bg)}.org.goodc{background:var(--good-bg)}
+.org .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:100%}
+.org .n{flex:0 1 150px;text-align:center}
+.org .dn{color:var(--text-3);font-size:18px;line-height:1}
+.org .cap{font-size:14px;text-align:center}
+.loss{font-size:12px;color:var(--bad)}
+/* loop */
+.loop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:s}
+.loop .n{position:relative;padding-top:30px}
+.loop .n::before{counter-increment:s;content:"Step " counter(s);position:absolute;top:10px;left:14px;font:500 12px var(--sans);color:var(--clay-strong)}
+.back{font-size:13px;color:var(--text-3);text-align:center;margin-top:8px}
+/* hub */
+.hub{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1.1fr) 40px minmax(0,1fr) 40px minmax(0,1fr);align-items:center;gap:6px}
+.col{display:grid;gap:8px}
+.col .n{padding:9px 12px}
+.side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+/* money */
+.bar{display:flex;height:46px;border-radius:10px;overflow:hidden;margin:10px 0 6px;font-size:14px;font-weight:500}
+.bar div{display:flex;align-items:center;padding:0 12px;white-space:nowrap}
+.bar .c{background:var(--line);color:var(--text)}
+.bar .m{background:var(--clay);color:#fff}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--text-3)}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rules li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:15px}
+.rules li::before{content:"✓";color:var(--good);font-weight:700}
+.rules.x li::before{content:"✗";color:var(--bad)}
+.receipt{font-size:15px}
+.receipt div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.receipt div span:last-child{white-space:nowrap;color:var(--text-2)}
+.receipt .tot{font-weight:600;border-bottom:0}
+/* do this */
+.do{margin:22px 0 0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:14px 18px;border-radius:12px;background:var(--soft);font-size:15px}
+.do b{color:var(--clay-strong);font-weight:500}
+.path{display:flex;gap:0;align-items:stretch}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.who ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.who li{margin:4px 0}
+footer{padding:40px 0 60px;font-size:13px;color:var(--text-3)}
+@media(max-width:760px){
+ .flow,.path{flex-direction:column}
+ .ar{flex-basis:28px}.ar::before{content:"↓"}
+ .ar[data-t]{flex-basis:auto;padding:4px 0}.ar[data-t]::before{content:"↓ " attr(data-t)}
+ .split,.tri,.loop,.side,.who{grid-template-columns:minmax(0,1fr)}
+ .hub{grid-template-columns:minmax(0,1fr)}.hub .ar::before{content:"↓"}
+ .floor{grid-template-columns:minmax(0,1fr);gap:4px;margin-inline:0!important}
+ .do{grid-template-columns:minmax(0,1fr);gap:2px}
+ .vs td:first-child{width:auto}
+}
+</style></head><body>
+<div class="wrap">
+<div class="meta">Claude Club workshop · September 21, 2026 · v2 · visual lesson from the Loom recording · about 71 minutes</div>
+<h1>Everything in this session fits one picture: five layers of an agent business, from the brain up to the price tag</h1>
+</div>
+<nav class="scroll"><a href="#map">The big picture</a><a href="#think">How agents think</a><a href="#team">How to organise them</a><a href="#teach">How to teach them</a><a href="#run">Where they live</a><a href="#sell">How to sell them</a><a href="#path">Your next steps</a></nav>
+<div class="wrap">
+
+<section id="map" style="border-top:0;margin-top:0;padding-top:28px">
+<div class="sh"><h2>The big picture: each topic is one floor of the same building</h2></div>
+<p class="hint"><b>Everything is clickable.</b> Click any box, chip, row or rule to open an explanation, jump to that moment in the Loom, and highlight what it connects to elsewhere on the page.</p>
+<div class="stack">
+ <a class="floor" href="#sell"><span class="v">Floor 5 · Sell</span><b>Package and price it</b><span>SMB hosting package, enterprise deals with upfront money</span></a>
+ <a class="floor" href="#run"><span class="v">Floor 4 · Run</span><b>Give it a 24/7 home</b><span>Orgo VPS or Mac Mini, Composio connectors, remote access</span></a>
+ <a class="floor" href="#teach"><span class="v">Floor 3 · Teach</span><b>Make it repeatable</b><span>Record a task once as a skill, replay it forever</span></a>
+ <a class="floor" href="#team"><span class="v">Floor 2 · Organise</span><b>Build a flat team</b><span>Specialists plus one evaluator, no manager agents</span></a>
+ <a class="floor" href="#think"><span class="v">Floor 1 · Think</span><b>Fast eyes, slow brain</b><span>Jev classifies in a flash, LLMs reason when it matters</span></a>
+</div>
+<p class="base">Read from the bottom up. Each floor only works if the one under it does. Click a floor to jump to its lesson.</p>
+<div class="thread"><b>The thread that connects it all:</b> a fast classifier spots what matters, agents reason and act on it, skills make that work repeatable, an always-on machine runs it, and a clearly defined package is what you actually sell.</div>
+<p style="font-size:13px;color:var(--text-3);margin-top:8px">This five-floor framing is my way of connecting the topics. The facts inside each floor come from the meeting summary.</p>
+</section>
+
+<section id="think">
+<div class="sh"><h2>Floor 1: How agents think, fast eyes and a slow brain</h2><span class="w"><a href="https://www.loom.com/share/REDACTED?t=32" target="_blank" rel="noopener">Watch 0:32</a> · <a href="https://www.loom.com/share/REDACTED?t=1408" target="_blank" rel="noopener">23:28</a></span></div>
+<p class="lead">Jev is not a chatbot. It looks at something and gives you a probability, very fast. An LLM is slow but can actually reason. Put them in a chain and each does what it is good at.</p>
+<h3>The pipeline: Jev filters, the LLM thinks only when needed</h3>
+<div class="flow">
+ <div class="n"><b>Firehose of signals</b>Price ticks, server logs, piles of documents<small>Too many for an LLM to read</small></div>
+ <span class="ar"></span>
+ <div class="n hot"><b>Jev classifies</b><span class="big">90%</span>"gray"<small>A probability, not text. Very fast.</small></div>
+ <span class="ar" data-t="high enough?"></span>
+ <div class="n"><b>LLM or agent reasons</b>Looks closer, decides what it means<small>Slow, costs tokens, so used sparingly</small></div>
+ <span class="ar"></span>
+ <div class="n ok"><b>Action</b>Place trade, open a case, alert someone</div>
+</div>
+<p style="font-size:14px;color:var(--text-3)">If the probability is low, nothing happens and Jev keeps watching. That is where the savings come from.</p>
+<h3>Why this works: two kinds of thinking</h3>
+<div class="card" style="padding:6px 8px">
+<table class="vs"><thead><tr><th></th><th>System one: Jev</th><th>System two: LLM</th></tr></thead><tbody>
+<tr><td>Feels like</td><td>Gut reaction, instant</td><td>Sitting down to think it through</td></tr>
+<tr><td>Output</td><td>A probability ("90% gray")</td><td>Written reasoning and decisions</td></tr>
+<tr><td>Good at</td><td>High volume, high frequency</td><td>Judgement, explaining, acting</td></tr>
+<tr><td>Weakness</td><td>No deep reasoning, experimental</td><td>Slow and pricey on big volumes</td></tr>
+</tbody></table></div>
+<h3>Do you need Jev? Probably not yet</h3>
+<div class="chips"><span class="chip hot">Day trading</span><span class="chip hot">Massive log classification</span><span class="chip hot">Monitoring huge document sets</span><span class="chip">Normal email, content, admin work: skip Jev</span></div>
+<h3>The slow brain can be any model</h3>
+<div class="flow">
+ <div class="n"><b>Your subscriptions</b>Anthropic · ChatGPT/OpenAI · Grok</div>
+ <span class="ar"></span>
+ <div class="n hot"><b>Hermes</b>Cloud Subscription Direct SDK<small>Pick any model, tokens bill to that subscription</small></div>
+ <span class="ar"></span>
+ <div class="n"><b>One interface</b>Mix agents from different providers</div>
+</div>
+<p style="font-size:14px"><span class="pill watch">New</span> Grok 4.7 just came out and tested better. If you pay for Grok, switch to it.</p>
+<div class="do"><b>What to do</b><span>Use plain LLM agents for now. Reach for a Jev-style filter only when you have thousands of items a minute to sort. Samin is building a module that plugs Jev into Hermes, and a Jev course is coming.</span></div>
+</section>
+
+<section id="team">
+<div class="sh"><h2>Floor 2: Organise agents as a flat team, not a corporate ladder</h2><span class="w"><a href="https://www.loom.com/share/REDACTED?t=993" target="_blank" rel="noopener">Watch 16:33</a></span></div>
+<p class="lead">Victor is building a 24/7 IT and security service. The lesson from his case applies to any multi-agent setup: every hand-off between agents loses information, so cut the hand-offs.</p>
+<div class="split">
+ <div class="org badc">
+  <span class="pill bad">Avoid</span>
+  <div class="n no">Boss agent</div><div class="dn">↓ <span class="loss">context lost</span></div>
+  <div class="row"><div class="n no">Manager agent</div><div class="n no">Manager agent</div></div><div class="dn">↓ <span class="loss">lost again</span></div>
+  <div class="row"><div class="n">Worker</div><div class="n">Worker</div><div class="n">Worker</div></div>
+  <p class="cap">Bureaucracy. Tokens pass up and down the chain, instructions get garbled, success rate drops.</p>
+ </div>
+ <div class="org goodc">
+  <span class="pill good">Do this</span>
+  <div class="n ok"><b>Evaluator</b>Cron job checks each specialist's output</div><div class="dn">↓ watches, doesn't command</div>
+  <div class="row"><div class="n">Level 1<small>Microsoft 365 support</small></div><div class="n">Level 2<small>Escalations</small></div><div class="n">Security lead<small>Threats</small></div></div>
+  <p class="cap">Specialists work directly. One coordinator grades results. Fewer hops, higher success.</p>
+ </div>
+</div>
+<h3>Victor's service, end to end</h3>
+<div class="flow">
+ <div class="n hot"><b>Falcon detects</b>Malicious pattern on an endpoint</div><span class="ar"></span>
+ <div class="n"><b>Case opens automatically</b></div><span class="ar"></span>
+ <div class="n"><b>Specialist investigates</b>Pulls matching Microsoft 365 logs</div><span class="ar"></span>
+ <div class="n ok"><b>User supported in Teams</b>24/7</div>
+</div>
+<div class="do"><b>What to do</b><span>When you design any agent system, draw it. If you see a manager agent passing work to other agents, replace it with specialists plus one evaluator that checks their work on a schedule.</span></div>
+</section>
+
+<section id="teach">
+<div class="sh"><h2>Floor 3: Teach an agent a task once by recording it as a skill</h2><span class="w"><a href="https://www.loom.com/share/REDACTED?t=1574" target="_blank" rel="noopener">Watch 26:14</a> · <a href="https://www.loom.com/share/REDACTED?t=1793" target="_blank" rel="noopener">29:53</a> · <a href="https://www.loom.com/share/REDACTED?t=3403" target="_blank" rel="noopener">56:43</a></span></div>
+<p class="lead">A skill is a recording of a repeatable task. Once it exists, any agent can replay it, and you can share it on GitHub. Deterministic, boring, repetitive work is the perfect candidate.</p>
+<h3>The skill loop</h3>
+<div class="loop">
+ <div class="n"><b>Turn on computer use</b>So the agent can click and type in apps</div>
+ <div class="n"><b>Record yourself</b>Record a skill, or use Loom. "Computer History" can build skills from things you repeat</div>
+ <div class="n"><b>Save the skill</b>It captures the exact steps</div>
+ <div class="n"><b>Upload to GitHub</b>Now it is shareable and versioned</div>
+ <div class="n"><b>Import into Hermes</b>Hermes has no Computer History, but imports skills made elsewhere</div>
+ <div class="n hot"><b>Agent replays it</b>Any time, across apps, without you</div>
+</div>
+<p class="back">↻ Every new repetitive task goes back to step 1</p>
+<h3>Worked example: Member B's real estate re-listing</h3>
+<div class="split">
+ <div class="card"><span class="pill bad">Before</span>
+  <div class="flow" style="flex-direction:column"><div class="n">Upload photos to a folder</div><span class="ar" style="flex-basis:24px"></span><div class="n">Rebuild the StreetEasy listing by hand</div><span class="ar" style="flex-basis:24px"></span><div class="n no">Repeat every time it relists</div></div>
+ </div>
+ <div class="card"><span class="pill good">After</span>
+  <div class="flow" style="flex-direction:column"><div class="n">Photos live in Google Drive</div><span class="ar" style="flex-basis:24px"></span><div class="n">Agent logs in with credentials saved in its browser, uses the old listing link</div><span class="ar" style="flex-basis:24px"></span><div class="n ok">Agent uploads photos and description. Then the workflow becomes a skill on GitHub</div></div>
+ </div>
+</div>
+<h3>Worked example: ad campaign automation</h3>
+<div class="tri">
+ <div class="n no"><b>Gemini Spark</b>Not recommended for automation</div>
+ <div class="n ok"><b>Codex browser automation</b>Drives manager accounts, replaces sheet exports and manual Ads Editor work</div>
+ <div class="n"><b>Windows-only apps</b>Run Ads Editor on a cloud desktop (Orgo/VPS) so it can run 24/7</div>
+</div>
+<p style="font-size:15px;margin-top:12px">The recipe: define each "managing" task end to end, record it as a skill, then schedule it to run across every client.</p>
+<div class="do"><b>What to do</b><span>List the three tasks you repeat most. Pick the most predictable one, record it as a skill this week, and save it to your GitHub.</span></div>
+</section>
+
+<section id="run">
+<div class="sh"><h2>Floor 4: Give the agent a home that never sleeps</h2><span class="w"><a href="https://www.loom.com/share/REDACTED?t=2054" target="_blank" rel="noopener">Watch 34:14</a> · <a href="https://www.loom.com/share/REDACTED?t=2412" target="_blank" rel="noopener">40:12</a> · <a href="https://www.loom.com/share/REDACTED?t=2804" target="_blank" rel="noopener">46:44</a></span></div>
+<p class="lead">Agents need a machine that is always on. It does not matter where that machine is, because the agent reaches the client's tools through connectors, not through the machine itself.</p>
+<h3>The architecture, from the client's phone to their apps</h3>
+<div class="hub">
+ <div class="col"><div class="n"><b>Telegram</b>Quick texting to the agent</div><div class="n"><b>iMessage via Photon</b></div><div class="n"><b>Provider app on phone</b></div></div>
+ <span class="ar"></span>
+ <div class="col"><div class="n hot"><b>Hermes on an always-on machine</b></div><div class="n"><small>Pick one:</small>Orgo VPS · Bizazzle · Mac Mini · your own desktop</div></div>
+ <span class="ar"></span>
+ <div class="col"><div class="n ok"><b>Composio</b>Client's own account, on their email</div></div>
+ <span class="ar"></span>
+ <div class="col"><div class="n">Email</div><div class="n">Calendar</div><div class="n">Messaging</div><div class="n">GoHighLevel and other tools</div></div>
+</div>
+<p style="font-size:14px;color:var(--text-3);margin-top:8px">Install Hermes on a VPS exactly as you would on a Mac Mini. The VPS is the runtime, not the CRM.</p>
+<h3>Security guardrails</h3>
+<div class="side">
+ <div class="n ok"><b>Client owns Composio</b>So the seller never sees their private data</div>
+ <div class="n ok"><b>Hermes answers one number</b>Only the client's phone can command it</div>
+ <div class="n" style="border-color:var(--watch);background:var(--watch-bg)"><b>Seller access is limited</b>Narrow Orgo access, or temporary access only when fixing something</div>
+</div>
+<h3>Two special cases</h3>
+<div class="split">
+ <div class="card"><b>iPad-only user</b><div class="flow" style="margin-top:10px"><div class="n">iPad</div><span class="ar"></span><div class="n hot">Jump Desktop</div><span class="ar"></span><div class="n">Hosted machine with Codex</div></div><p style="font-size:14px;margin-top:8px">Same environment as you, so nobody plays middleman. For feedback: screen grab, comment, upload to a tool like Buzz.</p></div>
+ <div class="card"><b>Huge file stores</b><div class="flow" style="margin-top:10px"><div class="n">NAS, many GB</div><span class="ar"></span><div class="n hot">SMFS index</div><span class="ar"></span><div class="n">Hermes searches by meaning</div></div><p style="font-size:14px;margin-top:8px">A RAG index (Super Memory File System) finds the right file without burning tokens. If the desktop is always on, run Hermes there instead of moving files.</p></div>
+</div>
+<div class="do"><b>What to do</b><span>For a client without an always-on Mac, spin up an Orgo VPS, install Hermes, and connect it to a Composio account the client creates with their own email.</span></div>
+</section>
+
+<section id="sell">
+<div class="sh"><h2>Floor 5: Sell a defined outcome, and price in the real cost</h2><span class="w"><a href="https://www.loom.com/share/REDACTED?t=260" target="_blank" rel="noopener">Watch 4:20</a> · <a href="https://www.loom.com/share/REDACTED?t=990" target="_blank" rel="noopener">16:30</a> · <a href="https://www.loom.com/share/REDACTED?t=2620" target="_blank" rel="noopener">43:40</a></span></div>
+<p class="lead">You are not selling a VPS or a Mac Mini. You are selling an always-on agent that does specific, named jobs. There are two very different ways to sell it.</p>
+<div class="split">
+ <div class="card">
+  <h3 style="margin-top:0">Small business: hosted Hermes package</h3>
+  <div class="receipt">
+   <div><span>Orgo or VPS subscription</span><span>passed through</span></div>
+   <div><span>Setup and support upcharge</span><span>e.g. $100/month</span></div>
+   <div><span>One-hour setup session</span><span>connect email, explain it</span></div>
+   <div><span>Ongoing maintenance and fixes</span><span>paid support</span></div>
+   <div class="tot"><span>What they really buy</span><span style="color:var(--clay-strong)">agent + defined workflows</span></div>
+  </div>
+  <p style="font-size:14px;margin-top:10px">Write down exactly what the agent does (content, publishing, automation) before you sell it.</p>
+ </div>
+ <div class="card">
+  <h3 style="margin-top:0">Enterprise: the guest's $45,000 quote</h3>
+  <div class="bar"><div class="c" style="width:66.7%">Delivery cost $30,000</div><div class="m" style="width:33.3%">$15,000</div></div>
+  <div class="scale"><span>$0</span><span>One year of monitoring, priced at $45,000</span></div>
+  <p style="font-size:14px;margin-top:10px">The question: take a thin margin for experience, or price for the true cost and risk? The room said price for the truth.</p>
+ </div>
+</div>
+<h3>Rules for enterprise deals</h3>
+<div class="split">
+ <ul class="rules">
+  <li><span><b>Price in</b> the extra hires and SLA commitments</span></li>
+  <li><span><b>Take money upfront</b> to fund hiring and protect your runway</span></li>
+  <li><span><b>Multi-year minimum</b>, e.g. two years, for recurring revenue</span></li>
+  <li><span><b>Deliver in phases</b>: small daily or weekly pieces, not all-or-nothing</span></li>
+  <li><span><b>Split the business</b> into SMB and enterprise tracks with dedicated teams</span></li>
+ </ul>
+ <ul class="rules x">
+  <li><span><b>Undercutting</b>: enterprises pay for integration and results</span></li>
+  <li><span><b>Hiring after signing</b> with no cash to cover it</span></li>
+  <li><span><b>Vague staffing</b>: show the team in the proposal</span></li>
+ </ul>
+</div>
+<div class="do"><b>What to do</b><span>Before any quote, add up delivery cost including new hires, then require upfront payment and a minimum term. For small clients, sell the $100/month style hosted package with a one-hour setup.</span></div>
+</section>
+
+<section id="path">
+<div class="sh"><h2>Your next steps: the learning path and who is doing what</h2><span class="w"><a href="https://www.loom.com/share/REDACTED?t=2374" target="_blank" rel="noopener">Watch 39:34</a></span></div>
+<div class="path">
+ <div class="n"><b>Pre-work</b>Base skill set first</div><span class="ar"></span>
+ <div class="n"><b>ChatGPT course</b></div><span class="ar"></span>
+ <div class="n hot"><b>Hermes course</b></div><span class="ar"></span>
+ <div class="n" style="opacity:.7"><b>Cloud topics</b>Ignore at first</div><span class="ar"></span>
+ <div class="n" style="border-style:dashed"><b>Coming soon</b>Jev course · YouTube + AI course</div>
+</div>
+<p style="font-size:14px;color:var(--text-3)">Steep learning curve. Ask when confused, and lean on the buddy/support system: support contacts can fix Hermes remotely.</p>
+<h3>Commitments made in the meeting</h3>
+<div class="who">
+ <div class="card"><b>Samin Yasar</b><ul><li>Build a Jev + Hermes module</li><li>Follow up with a guest</li><li>Release Jev and YouTube + AI courses</li><li>Post this recording</li></ul></div>
+ <div class="card"><b>Member B</b><ul><li>Turn the StreetEasy workflow into a skill and share it on GitHub</li></ul></div>
+ <div class="card"><b>Member C</b><ul><li>Set up Jump Desktop so the iPad user can work on the web app</li></ul></div>
+</div>
+</section>
+<footer>Source: the Loom meeting summary you pasted. Every "Watch" link jumps to that point in the recording.</footer>
+</div>
+<aside id="dr" aria-hidden="true" role="dialog" aria-label="Explanation">
+ <button id="dx" aria-label="Close">×</button>
+ <div class="dk" id="dsec"></div>
+ <h3 id="dt"></h3>
+ <p id="dp"></p>
+ <a id="dw" target="_blank" rel="noopener"></a>
+ <div id="drw"><div class="dk">Connected to</div><div id="drl"></div></div>
+</aside>
+<style>
+.ex{cursor:pointer;transition:outline-color .15s,box-shadow .15s;outline:2px solid transparent;outline-offset:2px}
+.ex:hover{outline-color:var(--line)}
+.ex:focus-visible{outline-color:var(--clay)}
+.ex.sel{outline:2px solid var(--clay-strong)}
+.ex.rel{outline:2px dashed var(--clay)}
+.ex.flash{animation:fl 1.2s}
+@keyframes fl{0%,60%{box-shadow:0 0 0 6px var(--clay-bg)}100%{box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.ex.flash{animation:none}}
+.hint{font-size:14px;color:var(--text-2);margin:0 0 14px}
+.hint b{color:var(--clay-strong);font-weight:500}
+#dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--card);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.15);padding:28px 24px;overflow-y:auto;z-index:20;transform:translateX(105%);transition:transform .2s}
+#dr.on{transform:none}
+@media (prefers-reduced-motion:reduce){#dr{transition:none}}
+#dx{position:absolute;top:12px;right:12px;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:22px;cursor:pointer}
+#dr h3{margin:6px 48px 12px 0;font-size:22px}
+#dr p{font-size:16px;line-height:1.6}
+.dk{font:500 13px var(--sans);color:var(--clay-strong)}
+#dw{display:inline-block;margin:6px 0 20px;font-size:15px}
+#drl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#drl button{font:14px var(--sans);text-align:left;padding:8px 12px;border-radius:10px;border:1px dashed var(--clay);background:var(--clay-bg);color:var(--text);cursor:pointer;min-height:44px}
+@media(max-width:700px){#dr{top:auto;width:100%;max-height:62vh;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(105%)}}
+</style>
+<script>
+{
+const LOOM='https://www.loom.com/share/REDACTED?t=';
+const X={
+'Firehose of signals':["Anything that arrives faster than a person or an LLM could read: price ticks in day trading, server log lines, a huge pile of documents. Sending every item to an LLM would be slow and burn tokens, which is why a fast filter goes first.",32,['Jev classifies','Massive log classification']],
+'Jev classifies':["Jev is a non-LLM classifier. It does not write text. It returns a probability, like \"90% gray\", which makes it very fast per item. It is experimental and does no deep reasoning. In system one and system two terms, Jev is system one: the gut reaction.",32,['LLM or agent reasons','Feels like','Day trading','Build a Jev + Hermes module']],
+'LLM or agent reasons':["Only items whose probability crosses your threshold go to an LLM or agent. That is system two: slower and reasoned, able to explain and act. Hermes can use any model you subscribe to for this step.",1408,['Hermes','Action','Jev classifies']],
+'Action':["What happens once the agent agrees: place a trade, open a case, alert someone. Victor's security service follows the same pattern, where Falcon spots something and an agent investigates and acts.",1408,['Falcon detects','Case opens automatically']],
+'Day trading':["High-frequency decisions where speed matters most. Jev's fast probabilities fit here. An LLM looks closer only at the moments worth it.",32,['Jev classifies']],
+'Massive log classification':["Sorting huge volumes of log lines into normal or worth a look. Jev filters and an agent investigates what gets flagged. Victor's IT and security service is a natural home for this.",1408,['Specialist investigates','Falcon detects']],
+'Monitoring huge document sets':["Watching large sets of documents for something that should trigger an automated action. Jev scans, agents act on the hits.",32,['Firehose of signals']],
+'Normal email, content, admin work':["The meeting was clear: Jev is experimental and most users do not need it. If your volume is human-scale, plain LLM agents are enough.",1408,['Pre-work','Hermes']],
+'Feels like':["System one is fast intuition, system two is slow deliberate thinking. The meeting used this framing to explain why Jev and LLMs complement each other rather than compete.",1408,['Jev classifies','LLM or agent reasons']],
+'Output':["Jev gives a number you can set a threshold on. An LLM gives reasoning and decisions. The threshold is the handshake between them.",1408,['Jev classifies']],
+'Good at':["Use Jev where volume and speed matter, use the LLM where judgement matters. Pair them for both.",1408,['Day trading','Evaluator']],
+'Weakness':["Jev cannot reason and is experimental. LLMs get slow and expensive on big volumes. Each covers the other's weak spot.",1408,['Firehose of signals']],
+'Your subscriptions':["Model plans you already pay for: Anthropic, ChatGPT or OpenAI, and Grok.",159,['Hermes','Grok 4.7']],
+'Hermes':["The agent platform discussed throughout the meeting. Its Cloud Subscription Direct SDK lets you pick any cloud model and bills tokens to that model's subscription, so one Hermes setup can combine agents from several providers.",159,['Hermes on an always-on machine','Hermes course','Import into Hermes']],
+'One interface':["Instead of a separate app per model, you run agents across providers from one place, and can combine them in one workflow.",159,['Hermes']],
+'Grok 4.7':["Grok 4.7 had just been released. Early testing showed better performance, so attendees with Grok subscriptions were told to switch to it.",213,['Your subscriptions']],
+'Boss agent':["The top of a chain of command. Every instruction it gives passes through more agents before work happens, and each hand-off loses context.",993,['Evaluator']],
+'Manager agent':["A middle layer that only passes work along. The meeting called this bureaucracy: more token transfer, more confusion, lower success rates.",993,['Evaluator']],
+'Worker':["The agent doing the real work, but receiving instructions that have been paraphrased twice. Make it a specialist instead.",993,['Level 1']],
+'Evaluator':["A coordinator that does not give orders. It runs on a schedule (a cron job is a task that runs automatically at set times), checks each specialist's output, and flags problems. This replaces manager agents.",993,['Level 1','Level 2','Security lead']],
+'Level 1':["Microsoft 365 support specialist handling everyday user issues through Teams.",993,['User supported in Teams','Level 2']],
+'Level 2':["Escalation specialist for issues Level 1 cannot close.",993,['Level 1','Security lead']],
+'Security lead':["Handles the threats Falcon flags.",993,['Falcon detects']],
+'Falcon detects':["Falcon is the endpoint security console in Victor's stack. Detecting a malicious pattern is the trigger for the whole flow, the same fast-detect, then-reason shape as Jev plus an LLM.",993,['Case opens automatically','Jev classifies']],
+'Case opens automatically':["No human files a ticket. Detection creates the case and starts the investigation.",993,['Specialist investigates']],
+'Specialist investigates':["An agent pulls the matching Microsoft 365 logs to see what happened around the alert.",993,['Massive log classification','Security lead']],
+'User supported in Teams':["End users talk to support inside Microsoft Teams, around the clock.",993,['Level 1']],
+'Turn on computer use':["Computer use lets an agent see the screen and click and type in apps like a person. You need it for any app without a proper API.",1574,['Agent replays it','Codex browser automation']],
+'Record yourself':["Do the task once while recording. You can record a skill directly or use a Loom. \"Computer History\" can also generate reusable skills from actions you repeat.",1574,['Save the skill','Import into Hermes']],
+'Save the skill':["The recording becomes a skill: a reusable, deterministic list of steps an agent can follow.",1574,['Upload to GitHub']],
+'Upload to GitHub':["Skills on GitHub are shareable with other agents, clients and users, and keep a history of changes. Member B's action item is exactly this.",1793,['Turn the StreetEasy workflow','Import into Hermes']],
+'Import into Hermes':["Hermes has no Computer History of its own, but skills recorded on other platforms can be imported and replayed by Hermes agents.",1574,['Hermes','Agent replays it']],
+'Agent replays it':["The agent does the task without you, any time, across apps. It works best for deterministic, repetitive work.",1574,['Codex browser automation','Agent uploads photos']],
+'Upload photos to a folder':["Member B's starting point: photos for each property go into a folder.",1793,['Photos live in Google Drive']],
+'Rebuild the StreetEasy':["Every relisting means recreating the listing on StreetEasy by hand, the same steps each time.",1793,['Agent logs in']],
+'Repeat every time':["Repetitive, predictable, and boring: the perfect candidate for a skill.",1793,['Record yourself']],
+'Photos live in Google Drive':["Put the photos somewhere the agent can reach, such as Google Drive.",1793,['Composio']],
+'Agent logs in':["With computer use on, save the login in the agent's browser so it can sign in by itself. Give it the old listing link or context so it can recreate the listing.",1793,['Turn on computer use','Client owns Composio']],
+'Agent uploads photos':["The agent uploads photos and the description. Once it works reliably, turn it into a skill and put it on GitHub for other agents and clients.",1793,['Upload to GitHub','Turn the StreetEasy workflow']],
+'Gemini Spark':["Not recommended for this kind of automation in the meeting.",3403,['Codex browser automation']],
+'Codex browser automation':["Codex can drive a browser and use the command line. For ads it can control manager accounts directly, replacing manual sheet exports and Ads Editor work.",3403,['Windows-only apps','Hosted machine with Codex','Agent replays it']],
+'Windows-only apps':["Ads Editor is a desktop app. Run it inside a cloud-hosted desktop (Orgo or a VPS) so automation can operate it 24/7, not only when your laptop is open.",3403,['Pick one']],
+'Telegram':["Still needed for quick access: you text the agent like a person.",2412,['Hermes answers one number']],
+'iMessage via Photon':["Create Photon accounts and link them to Hermes to talk to it through iMessage.",2412,['Hermes on an always-on machine']],
+'Provider app on phone':["Cloud hosts such as Orgo have their own interface, so you can reach the machine from a phone.",2412,['Pick one']],
+'Hermes on an always-on machine':["Agents need a computer that never sleeps. Install Hermes on it exactly as you would on a Mac Mini.",2412,['Pick one','Composio','Hermes']],
+'Pick one':["Orgo or Bizazzle are cloud VPS services: rented computers in a data centre that stay on 24/7 and can be shared with teammates. A Mac Mini works too, or your own desktop if it is always on and holds large files.",2054,['Orgo or VPS subscription','NAS, many GB','Windows-only apps']],
+'Composio':["The connector layer. Hermes reaches calendar, email, messaging and other services through Composio, so where Hermes physically runs does not matter. The client creates the account with their own email so their data stays walled off from you.",2412,['Client owns Composio','Email','Calendar']],
+'Email':["One of the client's services that Hermes reaches through Composio once the client authorizes it.",2412,['Composio']],
+'Calendar':["Reached through a Composio connector, like email.",2412,['Composio']],
+'Messaging':["Reached through a Composio connector.",2412,['Composio']],
+'GoHighLevel and other tools':["Client tools the agent uses to do the work, such as publishing content through GoHighLevel. Those are the CRM. The VPS is only the runtime.",2054,['What they really buy']],
+'Client owns Composio':["Each client owns their Composio account, created with their own email. You connect the Hermes instance to it, but you never hold their private data.",2804,['Composio','Seller access is limited']],
+'Hermes answers one number':["Configure Hermes to respond only to the client's phone number so nobody else can command it.",2804,['Telegram']],
+'Seller access is limited':["Take only limited Orgo access for troubleshooting, or have the client grant temporary access when support is needed. Write down each client's preferred access level.",2804,['Ongoing maintenance and fixes']],
+'iPad':["Some users work only on an iPad and cannot run Codex locally.",3179,['Jump Desktop']],
+'Jump Desktop':["A remote desktop app. The iPad shows and controls a hosted machine. Member C is setting this up.",3179,['Set up Jump Desktop','Hosted machine with Codex']],
+'Hosted machine with Codex':["The same environment the seller uses, so the iPad user works directly with no middleman.",3179,['Codex browser automation','Pick one']],
+'NAS, many GB':["A network drive full of files. Copying all of it to a VPS is impractical.",4125,['SMFS index']],
+'SMFS index':["Super Memory File System, a RAG index. RAG means the agent searches an index for the few relevant files and reads only those, instead of loading everything and running out of tokens.",4125,['Hermes searches by meaning']],
+'Hermes searches by meaning':["Semantic search finds files by what they are about, not by exact names, without exhausting tokens.",4125,['SMFS index','Hermes']],
+'Orgo or VPS subscription':["The client buys the cloud machine subscription, or you buy it for them.",2620,['Pick one']],
+'Setup and support upcharge':["The meeting's example price: about $100 a month on top, for setup and support.",2620,['One-hour setup session']],
+'One-hour setup session':["One session to connect email and credentials and explain how everything works.",2620,['Client owns Composio']],
+'Ongoing maintenance and fixes':["Paid break-fix and maintenance support, ongoing.",2804,['Seller access is limited']],
+'What they really buy':["The deliverable is the agent plus its defined tasks, such as content creation, publishing, and automation. Define those before you sell.",2054,['GoHighLevel and other tools']],
+'Delivery cost $30,000':["the guest's internal estimate to deliver one year of monitoring on a $45,000 quote.",260,['Price in','Follow up with a guest']],
+'$15,000':["What is left: one third of the price. It gets thin fast if new hires and SLA risk are not already counted in the $30,000.",260,['Price in','Take money upfront']],
+'Price in':["Put the extra hiring and service-level commitments into the price instead of absorbing them.",260,['Delivery cost $30,000']],
+'Take money upfront':["Upfront payment funds the hires the account needs and protects your cash runway.",990,['Hiring after signing']],
+'Multi-year minimum':["Time-based contracts with minimum terms, for example two years, secure recurring revenue.",260,['Take money upfront']],
+'Deliver in phases':["Break big requests into smaller daily or weekly deliverables to manage capacity and test acceptance.",990,['Split the business']],
+'Split the business':["Enterprise work often needs its own dedicated team, so run SMB and enterprise as separate tracks.",260,['Vague staffing']],
+'Undercutting':["Enterprises are willing to pay for integration and delivered value. Cutting price to win the deal undervalues it.",260,['$15,000']],
+'Hiring after signing':["Signing first and finding cash for hires later is how runway disappears.",990,['Take money upfront']],
+'Vague staffing':["Show the dedicated team in the proposal so the price makes sense.",260,['Split the business']],
+'Pre-work':["Learn the base skill set and finish the provided pre-work before advanced topics.",2374,['ChatGPT course']],
+'ChatGPT course':["Do this course first.",2374,['Hermes course']],
+'Hermes course':["Then the Hermes course.",2374,['Hermes']],
+'Cloud topics':["Skip cloud topics at first. The learning curve is steep, so ask when confused.",2374,['Pick one']],
+'Coming soon':["A course on Jev and a course on using YouTube and AI, in the next few weeks.",4125,['Release Jev and YouTube + AI courses']],
+'Build a Jev + Hermes module':["Samin will pair Jev with Hermes so Jev's classifications can be used inside LLM and agent workflows.",150,['Jev classifies','Hermes']],
+'Follow up with a guest':["Samin will reach out to the guest with a few more questions about his enterprise deal.",966,['Delivery cost $30,000']],
+'Release Jev and YouTube + AI courses':["Samin will create and release both courses in the next few weeks.",4233,['Coming soon']],
+'Post this recording':["Samin will post the recording and make it available to attendees.",4249,[]],
+'Turn the StreetEasy workflow':["Member B will build a skill that automates the StreetEasy listing workflow (photos, description) and upload it to GitHub to share with other agents and users.",2005,['Agent uploads photos','Upload to GitHub']],
+'Set up Jump Desktop':["Member C will set up Jump Desktop or another remote desktop so the iPad user can reach the remote system and work on the web app.",3387,['Jump Desktop']]
+};
+const keys=Object.keys(X);
+const sel='.n,.chip,.rules li,.receipt div,.vs tbody tr,.who li,.bar div';
+const byKey={};
+const ts=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+const els=[...document.querySelectorAll(sel)].filter(e=>!e.closest('#dr'));
+for(const e of els){
+ const head=(e.matches('.vs tbody tr')?e.cells[0].textContent:(e.querySelector('b')||e).textContent).trim();
+ const full=e.textContent.trim().replace(/\s+/g,' ');
+ const k=keys.find(k=>head===k)||keys.find(k=>head.startsWith(k))||keys.find(k=>full.startsWith(k));
+ e.classList.add('ex');e.tabIndex=0;e.setAttribute('role','button');
+ e.dataset.k=k||'';e.dataset.full=full;
+ if(k&&!byKey[k])byKey[k]=e;
+}
+const dr=document.getElementById('dr');
+const clear=()=>document.querySelectorAll('.ex.sel,.ex.rel').forEach(e=>e.classList.remove('sel','rel'));
+const sectionOf=e=>{const s=e.closest('section');return s?s.querySelector('h2').textContent.split(':')[0]:''};
+const open=e=>{
+ clear();e.classList.add('sel');
+ const k=e.dataset.k,d=X[k];
+ document.getElementById('dsec').textContent=sectionOf(e);
+ document.getElementById('dt').textContent=k||e.dataset.full.slice(0,60);
+ const w=document.getElementById('dw');
+ let t=d?d[1]:null;
+ if(t==null){const a=e.closest('section')?.querySelector('.sh .w a');t=a?+new URL(a.href).searchParams.get('t'):null}
+ document.getElementById('dp').textContent=d?d[0]:e.dataset.full;
+ if(t!=null){w.href=LOOM+t;w.textContent=`Watch this in the Loom at ${ts(t)}`;w.style.display=''}else w.style.display='none';
+ const rel=(d?d[2]:[]).filter(r=>byKey[r]);
+ document.getElementById('drw').style.display=rel.length?'':'none';
+ const box=document.getElementById('drl');box.innerHTML='';
+ for(const r of rel){byKey[r].classList.add('rel');const b=document.createElement('button');b.textContent=`${r} · ${sectionOf(byKey[r])||'Top'}`;b.onclick=()=>{const t=byKey[r];t.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash');open(t)};box.appendChild(b)}
+ dr.classList.add('on');dr.setAttribute('aria-hidden','false');
+};
+const close=()=>{dr.classList.remove('on');dr.setAttribute('aria-hidden','true');clear()};
+document.addEventListener('click',ev=>{const e=ev.target.closest('.ex');if(e&&!ev.target.closest('a')){open(e);return}if(!ev.target.closest('#dr'))close()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')close();const e=ev.target.closest&&ev.target.closest('.ex');if(e&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();open(e)}});
+document.getElementById('dx').onclick=close;
+}
+</script>
+</body></html>

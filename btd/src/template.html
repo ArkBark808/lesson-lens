@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson Lens</title>
+<meta name="claude:search" content="A tool page: paste a meeting or video transcript and it draws a clickable visual lesson with diagrams, step flows, do and avoid lists, a map of connecting ideas and next steps.">
+<style id="lesson-css">
+:root{--bg:#fff;--soft:#f6f5f2;--card:#fff;--text:rgba(0,0,0,.9);--text-2:rgba(0,0,0,.6);--text-3:rgba(0,0,0,.47);--line:rgba(0,0,0,.12);--shadow:0 4px 20px rgba(0,0,0,.075);--clay:#d97757;--clay-strong:#c6613f;--clay-bg:rgba(217,119,87,.12);--good:#006c10;--good-bg:rgba(16,161,34,.12);--bad:#a42528;--bad-bg:rgba(220,60,61,.1);--watch:#794c02;--watch-bg:rgba(251,179,21,.16);--serif:Georgia,"Times New Roman",serif;--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#151515;--soft:#1b1b1b;--card:#222;--text:rgba(255,255,255,.93);--text-2:rgba(255,255,255,.6);--text-3:rgba(255,255,255,.42);--line:rgba(255,255,255,.13);--shadow:none;--clay-bg:rgba(217,119,87,.18);--good:#53c556;--bad:#f17778;--watch:#e49c06;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--sans);overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:32px;line-height:1.2;margin:18px 0 22px}
+h2{font-size:26px;line-height:1.25}
+h3{font-size:19px;line-height:1.3;margin:26px 0 12px}
+h3 .tt{font:13px var(--sans);margin-left:8px}
+p{margin:0 0 10px;max-width:68ch}
+a{color:var(--clay-strong)}
+.small{font-size:13px;color:var(--text-3)}
+.meta{font-size:13px;color:var(--text-2);border-bottom:1px solid var(--line);padding:14px 0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,16px)}
+nav a{flex:none;font-size:14px;color:var(--text-2);text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid var(--line)}
+nav a:hover{color:var(--text);border-color:var(--clay)}
+section{padding:44px 0 8px;border-top:1px solid var(--line);margin-top:36px}
+.sh{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-bottom:16px}
+.sh .w{font-size:13px;color:var(--text-3)}
+.sh .w a{color:var(--text-2)}
+.lead{font-size:17px;color:var(--text-2);max-width:62ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px}
+.stack{display:grid;gap:8px;margin:0 0 10px}
+.floor{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:center;padding:14px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);transition:border-color .15s,transform .15s}
+.floor:hover{border-color:var(--clay);transform:translateX(4px)}
+.floor:first-child{border-color:var(--clay);background:var(--clay-bg)}
+.floor .v{font:500 13px var(--sans);color:var(--clay-strong)}
+.floor b{font:400 20px/1.2 var(--serif)}
+.floor span:last-child{font-size:14px;color:var(--text-2)}
+.base{font-size:13px;color:var(--text-3);text-align:center}
+.thread{margin:18px 0 0;padding:16px 20px;border-left:3px solid var(--clay);background:var(--soft);border-radius:0 12px 12px 0;font-size:17px}
+.flow{display:flex;align-items:stretch;gap:0;margin:8px 0}
+.n{flex:1 1 0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);font-size:14px;line-height:1.45}
+.n b{display:block;font-size:15px;margin-bottom:3px}
+.n .sn{display:block;font:500 12px var(--sans);color:var(--clay-strong);margin-bottom:2px}
+.n.hot{border-color:var(--clay);background:var(--clay-bg)}
+.n.ok{border-color:var(--good);background:var(--good-bg)}
+.ar{flex:0 0 30px;display:grid;place-items:center;color:var(--text-3);font-size:20px}
+.ar::before{content:"→"}
+.big{display:block;font:500 34px/1.1 var(--sans);color:var(--clay-strong);margin:2px 0 6px}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.chip.hot{border-color:var(--clay)}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:500;margin-bottom:8px}
+.good{color:var(--good);background:var(--good-bg)}.bad{color:var(--bad);background:var(--bad-bg)}
+.org{padding:16px;border-radius:14px}
+.org.badc{background:var(--bad-bg)}.org.goodc{background:var(--good-bg)}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rules li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:15px;padding:4px;border-radius:8px}
+.rules li::before{content:"✓";color:var(--good);font-weight:700}
+.rules.x li::before{content:"✗";color:var(--bad)}
+.do{margin:22px 0 0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:14px 18px;border-radius:12px;background:var(--soft);font-size:15px}
+.do b{color:var(--clay-strong);font-weight:500}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.who ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.who li{margin:4px 0;border-radius:6px}
+.bars{display:grid;gap:6px}
+.brow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 24px;gap:10px;align-items:center;font-size:14px;padding:3px 4px;border-radius:8px}
+.bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bf{display:block;height:100%;background:var(--clay);border-radius:6px}
+.bn{color:var(--text-3);text-align:right}
+.web{width:100%;height:auto}
+.web line{stroke:var(--clay);stroke-opacity:.45}
+.web .nd{cursor:pointer}
+.web circle{fill:var(--clay);stroke:var(--card);stroke-width:3}
+.web .nd:hover circle,.web .nd:focus circle{fill:var(--clay-strong)}
+.web .num{fill:#fff;font:600 12px var(--sans)}
+.web .lbl{fill:var(--text);font:13px var(--sans)}
+.dn{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:center}
+.dn svg{width:200px;height:200px}
+.dn path{cursor:pointer;stroke:var(--card);stroke-width:2}
+.dn path:hover{opacity:.8}
+.dt1{font:500 30px var(--sans);fill:var(--text)}.dt2{font:13px var(--sans);fill:var(--text-3)}
+.lgs{display:grid;gap:6px}
+.lg{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;cursor:pointer;padding:4px;border-radius:8px}
+.lg:hover{background:var(--soft)}
+.lg i{width:14px;height:14px;border-radius:4px}
+.lg b{font-weight:500;color:var(--text-2)}
+.cx{border-bottom:2px solid var(--clay);cursor:pointer;color:inherit;background:linear-gradient(transparent 70%,var(--clay-bg) 0)}
+.cx:hover{background:var(--clay-bg)}
+.cx.rel{background:var(--clay);color:#fff;border-radius:3px}
+.hint{font-size:14px;color:var(--text-2);margin:0 0 14px}
+.hint b{color:var(--clay-strong);font-weight:500}
+.ex{cursor:pointer;transition:outline-color .15s,box-shadow .15s;outline:2px solid transparent;outline-offset:2px}
+.ex:hover{outline-color:var(--line)}
+.ex:focus-visible{outline-color:var(--clay)}
+.ex.sel{outline:2px solid var(--clay-strong)}
+.ex.rel{outline:2px dashed var(--clay)}
+.ex.flash{animation:fl 1.2s}
+@keyframes fl{0%,60%{box-shadow:0 0 0 6px var(--clay-bg)}100%{box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.ex.flash{animation:none}}
+#dr{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--card);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.15);padding:28px 24px;overflow-y:auto;z-index:20;transform:translateX(105%);transition:transform .2s}
+#dr.on{transform:none}
+#dx{position:absolute;top:12px;right:12px;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:22px;cursor:pointer}
+#dr h3{margin:6px 48px 12px 0;font-size:22px}
+#dr p{font-size:16px;line-height:1.6}
+.dk{font:500 13px var(--sans);color:var(--clay-strong)}
+#dw{display:inline-block;margin:6px 0 20px;font-size:15px}
+#drl{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+#drl button{font:14px var(--sans);text-align:left;padding:8px 12px;border-radius:10px;border:1px dashed var(--clay);background:var(--clay-bg);color:var(--text);cursor:pointer;min-height:44px}
+footer{padding:40px 0 60px;font-size:13px;color:var(--text-3)}
+@media(max-width:760px){
+ .flow{flex-direction:column}.ar{flex-basis:26px}.ar::before{content:"↓"}
+ .split,.tri,.who,.dn{grid-template-columns:minmax(0,1fr)}
+ .floor{grid-template-columns:minmax(0,1fr);gap:4px;margin-inline:0!important}
+ .do{grid-template-columns:minmax(0,1fr);gap:2px}
+}
+</style>
+<style>
+/* the maker page itself */
+[hidden]{display:none!important}
+.mk{max-width:880px;margin:0 auto;padding:28px max(4vw,16px) 40px}
+.mk h1{margin:6px 0 8px}
+.mk .sub{color:var(--text-2);font-size:17px;margin-bottom:20px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 20px;padding:0;list-style:none;counter-reset:h}
+.how li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;background:var(--card)}
+.how li::before{counter-increment:h;content:counter(h);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--clay);color:#fff;font-weight:600;font-size:13px;margin-right:8px}
+textarea{width:100%;min-height:260px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--clay);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
+.row label{font-size:14px;color:var(--text-2)}
+input[type=text],input[type=password]{font:14px var(--sans);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);min-width:260px;flex:1}
+.btn{font:500 15px var(--sans);padding:12px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;min-height:44px}
+.btn.go{background:var(--clay);border-color:var(--clay);color:#fff}
+.btn.go:hover{background:var(--clay-strong)}
+.btn:disabled{opacity:.6;cursor:wait}
+.modes{display:flex;gap:8px;flex-wrap:wrap}
+.mode{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;flex:1 1 260px;font-size:14px}
+.mode:has(input:checked){border-color:var(--clay);background:var(--clay-bg)}
+.mode b{display:block;font-size:15px}
+.mode span{color:var(--text-2)}
+#keyrow{display:none}
+#keyrow.on{display:flex}
+#msg{font-size:14px;min-height:20px}
+#msg.err{color:var(--bad)}
+.bar2{position:sticky;top:0;z-index:30;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px max(4vw,16px);background:var(--clay);color:#fff;font-size:14px}
+.bar2 .btn{padding:6px 12px;min-height:36px;font-size:14px}
+.bar2 span{flex:1}
+#out:empty{display:none}
+#out nav{top:52px}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head><body>
+<div id="maker" class="mk">
+ <div class="small">Lesson Lens · works in your browser</div>
+ <h1>Turn any transcript into a visual lesson</h1>
+ <p class="sub">Paste a Loom summary, a meeting transcript or video captions. You get one page with diagrams, step-by-step flows, do and avoid lists, and a map of how the ideas connect. Everything on it is clickable.</p>
+ <ol class="how"><li>Paste the transcript or Loom summary into the box.</li><li>Press <b>Make my lesson</b>.</li><li>Click around, then press <b>Download</b> to keep it.</li></ol>
+ <textarea id="src" placeholder="Paste your Loom summary or transcript here…" aria-label="Transcript"></textarea>
+ <div class="row"><input type="text" id="ttl" placeholder="Lesson title (optional, I'll write one if empty)" aria-label="Lesson title"><input type="text" id="loom" placeholder="Loom link (optional, found automatically)" aria-label="Loom link"></div>
+ <div class="modes" role="radiogroup" aria-label="How to make it">
+  <label class="mode"><input type="radio" name="mode" value="quick" checked><div><b>Quick</b><span>Instant, free, nothing leaves your computer. Best with Loom summaries.</span></div></label>
+  <label class="mode"><input type="radio" name="mode" value="claude"><div><b>Claude</b><span>Claude reads it and writes a richer lesson. Takes 1 to 3 minutes. Needs your Claude API key.</span></div></label>
+ </div>
+ <div class="row" id="keyrow"><input type="password" id="key" placeholder="Claude API key (saved only in this browser)" aria-label="Claude API key" autocomplete="off"></div>
+ <div class="row"><button class="btn go" id="go">Make my lesson</button><button class="btn" id="sample">Try it with the Claude Club sample</button><span id="msg" role="status"></span></div>
+</div>
+<div id="bar" class="bar2" hidden><span id="barText">Your lesson is ready. Click anything to explore.</span><button class="btn" id="dl">Download lesson</button><button class="btn" id="back">Make another</button></div>
+<div id="out"></div>
+<script type="text/plain" id="sampleText">{{SAMPLE}}</script>
+<script id="engine">{{ENGINE}}</script>
+<script>{{QUICK}}</script>
+<script>{{CLAUDE}}</script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const keyrow = $('#keyrow'), msg = $('#msg');
+let current = null;
+const savedKey = localStorage.getItem('lessonLensKey'); if (savedKey) $('#key').value = savedKey;
+document.querySelectorAll('input[name=mode]').forEach(r => r.onchange = () => keyrow.classList.toggle('on', r.value === 'claude' && r.checked));
+const say = (t, err) => { msg.textContent = t; msg.className = err ? 'err' : ''; };
+const show = (L) => {
+  current = L;
+  $('#maker').hidden = true; $('#bar').hidden = false;
+  LessonEngine.render(L, $('#out'));
+  document.title = L.title;
+  window.scrollTo(0, 0);
+};
+async function make(text, isSample) {
+  if (!text.trim()) { say('Paste a transcript first, or try the sample.', true); return; }
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  const opts = { title: $('#ttl').value.trim(), loom: $('#loom').value.trim() };
+  if (isSample && !opts.title) opts.title = 'Claude Club workshop: what the session teaches, and how it connects';
+  try {
+    if (mode === 'claude') {
+      const key = $('#key').value.trim();
+      if (!key) { say('Add your Claude API key, or switch to Quick.', true); return; }
+      localStorage.setItem('lessonLensKey', key);
+      $('#go').disabled = $('#sample').disabled = true;
+      say('Claude is reading the transcript. This takes 1 to 3 minutes…');
+      const L = await ClaudeLesson.make(text, key, opts);
+      if (opts.title) L.title = opts.title;
+      show(L);
+    } else {
+      const L = QuickLesson.parse(text, opts);
+      if (isSample) L.kicker = 'Claude Club workshop · sample run · made in Quick mode';
+      show(L);
+    }
+    say('');
+  } catch (e) { say(e.message || String(e), true); }
+  finally { $('#go').disabled = $('#sample').disabled = false; }
+}
+$('#go').onclick = () => make($('#src').value);
+$('#sample').onclick = () => { $('#src').value = $('#sampleText').textContent.trim(); make($('#src').value, true); };
+$('#back').onclick = () => { $('#out').innerHTML = ''; $('#bar').hidden = true; $('#maker').hidden = false; document.title = 'Lesson Lens'; window.scrollTo(0, 0); };
+$('#dl').onclick = () => {
+  if (!current) return;
+  const data = JSON.stringify(current).replace(/</g, '\\u003c');
+  const html = `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${LessonEngine.esc(current.title)}</title><style>${$('#lesson-css').textContent}</style></head><body><div id="out"></div><script>${$('#engine').textContent}<\/script><script>LessonEngine.render(${data},document.getElementById('out'))<\/script></body></html>`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  a.download = (current.title || 'lesson').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) + '.html';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+if (location.hash === '#sample') $('#sample').click();
+})();
+</script>
+</body></html>

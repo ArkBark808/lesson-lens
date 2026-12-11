@@ -1,0 +1,503 @@
+[
+  {
+    "id": "field-02",
+    "stage": "Chat apps",
+    "branch": "all",
+    "channel": "discord",
+    "symptom": "Bot is online but does not reply",
+    "howToSpot": "In Discord #hermes-logs, your message is visible but Hermes posts no reply; #hermes is the reply channel.",
+    "cause": "The first test was sent to the output-only log channel; Hermes answers in #hermes.",
+    "fixSteps": [
+      "Talk in #hermes only; #hermes-logs is output-only."
+    ],
+    "returnToStep": "step-1",
+    "source": "Course Map/field-notes.md · 2026-12-08 · Chat apps",
+    "ifStillBroken": "check-26",
+    "sourceUrl": "field-notes.md"
+  },
+  {
+    "id": "field-03",
+    "stage": "Chat apps",
+    "branch": "all",
+    "channel": "discord",
+    "symptom": "Hermes ignores allowed users",
+    "howToSpot": "A message in #hermes gets no reply even though the gateway is running.",
+    "cause": "The allowlist contains the server or bot ID instead of the human sender’s Discord ID.",
+    "fixSteps": [
+      "Copy your own Discord user ID (not the server's or the bot's).",
+      "Re-run the secrets helper.",
+      "Restart the gateway."
+    ],
+    "returnToStep": "step-1",
+    "source": "Course Map/field-notes.md · 2026-12-08 · Chat apps",
+    "ifStillBroken": "check-26",
+    "sourceUrl": "field-notes.md"
+  },
+  {
+    "id": "field-04",
+    "stage": "Chat apps",
+    "branch": "all",
+    "symptom": "Restart notices look like crashes",
+    "howToSpot": "#hermes-logs shows “shutting down” followed by “ready” after a config change.",
+    "cause": "A config edit restarts the gateway, so the two log posts are restart notices.",
+    "fixSteps": [
+      "Turn restart notices off, or mute #hermes-logs, during setup."
+    ],
+    "returnToStep": "step-1",
+    "source": "Course Map/field-notes.md · 2026-12-08 · Chat apps",
+    "ifStillBroken": "check-22",
+    "sourceUrl": "field-notes.md"
+  },
+  {
+    "id": "field-05",
+    "stage": "Chat apps",
+    "branch": "macmini",
+    "channel": "discord",
+    "symptom": "Discord portal uses another account",
+    "howToSpot": "Chrome’s Discord developer portal shows a different signed-in account or bot controls for the wrong account.",
+    "cause": "Chrome is authenticated to a different Discord account than the one meant to own the bot.",
+    "fixSteps": [
+      "Check which account is signed in before creating the bot.",
+      "Use another browser if the portal won't load."
+    ],
+    "returnToStep": "step-1",
+    "source": "Course Map/field-notes.md · 2026-12-08 · Chat apps",
+    "ifStillBroken": "check-26",
+    "sourceUrl": "field-notes.md"
+  },
+  {
+    "id": "field-10",
+    "stage": "Guardrails",
+    "branch": "all",
+    "symptom": "Hermes is online but does not reply",
+    "howToSpot": "Hermes shows online, but a login attempt gets no response after guard rules changed.",
+    "cause": "The guard blocks the provider’s login path that Hermes needs to authenticate its model.",
+    "fixSteps": [
+      "Allow the model login path in the guard.",
+      "Restart the gateway.",
+      "Send a real test message."
+    ],
+    "returnToStep": "step-1",
+    "source": "Course Map/field-notes.md · 2026-12-09 · Guardrails",
+    "ifStillBroken": null,
+    "sourceUrl": "field-notes.md"
+  },
+  {
+    "id": "field-11",
+    "stage": "Install",
+    "branch": "all",
+    "symptom": "Two gateways are running",
+    "howToSpot": "The process list shows two gateways, including one owned by root.",
+    "cause": "An older root-owned gateway service was left enabled alongside the dedicated-user gateway.",
+    "fixSteps": [
+      "Stop the root gateway.",
+      "Disable its service.",
+      "Confirm only the non-admin gateway runs."
+    ],
+    "returnToStep": "step-1",
+    "source": "Course Map/field-notes.md · 2026-12-09 · Install",
+    "ifStillBroken": "check-14",
+    "sourceUrl": "field-notes.md"
+  },
+  {
+    "id": "check-14",
+    "stage": "Install",
+    "branch": "all",
+    "symptom": "Hermes install command fails",
+    "howToSpot": "The installer prints a missing command/dependency or exits with an unsupported-platform message.",
+    "cause": "A prerequisite is absent, or the install command does not match the host operating system.",
+    "fixSteps": [
+      "Use the official Hermes installation guide for the selected OS.",
+      "Confirm prerequisites and retry only the failed command."
+    ],
+    "returnToStep": "step-1",
+    "source": "Official Hermes installation documentation",
+    "ifStillBroken": "check-47",
+    "sourceUrl": "https://hermes-agent.nousresearch.com/docs/getting-started/installation"
+  },
+  {
+    "id": "check-15",
+    "stage": "Install",
+    "branch": "hostinger",
+    "symptom": "SSH connection is refused",
+    "howToSpot": "The SSH client reports “Connection refused” or times out before a shell opens.",
+    "cause": "The VPS is stopped, the SSH service/port is blocked, or the firewall rejects the connection.",
+    "fixSteps": [
+      "Check VPS state and SSH port.",
+      "Use Hostinger recovery console.",
+      "Restore a known-good firewall rule."
+    ],
+    "returnToStep": "step-1",
+    "source": "Hostinger official VPS SSH troubleshooting documentation (checked 2026-12-10)",
+    "ifStillBroken": null,
+    "sourceUrl": "https://developers.hostinger.com/"
+  },
+  {
+    "id": "check-16",
+    "stage": "Install",
+    "branch": "hostinger",
+    "symptom": "Docker project is unreachable",
+    "howToSpot": "The dashboard shows the project/container stopped, or the service URL does not load.",
+    "cause": "The container is stopped or its service port is not exposed/reachable.",
+    "fixSteps": [
+      "Check container health, published host port, firewall, DNS, then TLS in that order."
+    ],
+    "returnToStep": "step-1",
+    "source": "Hostinger official VPS Docker Manager documentation (checked 2026-12-10)",
+    "ifStillBroken": null,
+    "sourceUrl": "https://developers.hostinger.com/"
+  },
+  {
+    "id": "check-17",
+    "stage": "Install",
+    "branch": "orgo",
+    "symptom": "Orgo terminal cannot run privileged setup",
+    "howToSpot": "Orgo terminal rejects a root-only command; no privilege prompt appears.",
+    "cause": "The Orgo terminal runs without root privileges, so privileged setup must use the supported admin surface.",
+    "fixSteps": [
+      "Run root work through Orgo's Chat panel instead."
+    ],
+    "returnToStep": "step-1",
+    "source": "Course Map/field-notes.md; Orgo docs; Course Map/field-notes.md · 2026-12-08 · Install",
+    "ifStillBroken": "check-14",
+    "thisHappenedToUs": "Course Map/field-notes.md · 2026-12-08 · Install — no sudo in the web terminal. Fix: Orgo dashboard / Hermes host terminal — Orgo dashboard or Hermes host terminal: Run root work through Orgo's Chat panel instead.",
+    "sourceUrl": "https://docs.orgo.ai/"
+  },
+  {
+    "id": "check-19",
+    "stage": "Model",
+    "branch": "all",
+    "symptom": "Provider sign-in fails",
+    "howToSpot": "Provider sign-in displays rejected/expired code or returns to the sign-in prompt.",
+    "cause": "The code is stale, authorization is disabled, or the browser is signed into another provider account.",
+    "fixSteps": [
+      "Turn on \"Enable device code authorization for Codex\".",
+      "Request a fresh code.",
+      "Sign in with the right ChatGPT account."
+    ],
+    "returnToStep": "step-2",
+    "source": "Hermes provider documentation; exact eligibility; Course Map/field-notes.md · 2026-12-08 · Model",
+    "ifStillBroken": "check-20",
+    "thisHappenedToUs": "Course Map/field-notes.md · 2026-12-08 · Model — device code was refused; one code expired. Fix: Hermes host terminal / provider sign-in screen — Hermes host terminal: Turn on \"Enable device code authorization for Codex\". Hermes host terminal / provider sign-in screen — Hermes host terminal: Request a fresh code. Hermes host terminal / provider sign-in screen — Hermes host terminal: Sign in with the right ChatGPT account.",
+    "sourceUrl": "https://hermes-agent.nousresearch.com/docs/"
+  },
+  {
+    "id": "check-20",
+    "stage": "Model",
+    "branch": "all",
+    "symptom": "Model calls fail",
+    "howToSpot": "Hermes returns an authentication, quota, or provider error while the gateway remains online.",
+    "cause": "The model credential, available quota, or selected provider/model does not permit this request.",
+    "fixSteps": [
+      "Check selected provider/model, account authorization, quota and provider limits.",
+      "Send a harmless test."
+    ],
+    "returnToStep": "step-2",
+    "source": "Official Hermes provider documentation",
+    "ifStillBroken": "check-19",
+    "sourceUrl": "https://hermes-agent.nousresearch.com/docs/integrations/providers"
+  },
+  {
+    "id": "check-21",
+    "stage": "Model",
+    "branch": "all",
+    "symptom": "Fallback model does not activate",
+    "howToSpot": "The primary model errors, but no response arrives from the configured fallback.",
+    "cause": "Fallback routing is absent, misspelled, or points to a provider without valid credentials.",
+    "fixSteps": [
+      "Verify fallback provider/model configuration and credentials.",
+      "Test each route independently."
+    ],
+    "returnToStep": "step-2",
+    "source": "Official Hermes fallback-provider documentation",
+    "ifStillBroken": "check-20",
+    "sourceUrl": "https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers"
+  },
+  {
+    "id": "check-22",
+    "stage": "Chat apps",
+    "branch": "all",
+    "symptom": "Bot is online but does not reply",
+    "howToSpot": "The bot appears online and the sent message is visible, but no reply appears in the chat.",
+    "cause": "The bot integration is not receiving this sender/channel or the gateway cannot deliver its reply.",
+    "fixSteps": [
+      "Check gateway health, bot credential presence in the approved helper, allowlisted user/channel, and platform setup.",
+      "Restart only as documented."
+    ],
+    "returnToStep": "step-3",
+    "source": "Official Hermes messaging gateway documentation",
+    "ifStillBroken": "check-26",
+    "sourceUrl": "https://hermes-agent.nousresearch.com/docs/user-guide/messaging"
+  },
+  {
+    "id": "check-23",
+    "stage": "Chat apps",
+    "branch": "all",
+    "symptom": "Message lands in the wrong room",
+    "howToSpot": "Hermes replies in a log room or another conversation instead of the command room.",
+    "cause": "The configured destination points at a log/output room instead of the command conversation.",
+    "fixSteps": [
+      "Use the designated command room.",
+      "Check channel IDs and separate command from output-only logs."
+    ],
+    "returnToStep": "step-3",
+    "source": "Course Map/field-notes.md; Hermes messaging docs",
+    "ifStillBroken": "check-22",
+    "sourceUrl": "https://hermes-agent.nousresearch.com/docs/"
+  },
+  {
+    "id": "check-25",
+    "stage": "Chat apps",
+    "branch": "all",
+    "symptom": "Telegram bot cannot see group messages",
+    "howToSpot": "A direct message works, but ordinary group messages produce no bot response.",
+    "cause": "Telegram privacy mode limits group updates to commands, replies, service messages, and channel posts unless disabled or the bot is an admin.",
+    "fixSteps": [
+      "In BotFather, turn off Group Privacy or make the bot a group admin.",
+      "Remove and re-add the bot so Telegram applies the changed privacy setting."
+    ],
+    "returnToStep": "step-3",
+    "source": "Official Hermes Telegram documentation (privacy mode and group messages)",
+    "ifStillBroken": "check-26",
+    "sourceUrl": "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/telegram"
+  },
+  {
+    "id": "check-26",
+    "stage": "Chat apps",
+    "branch": "discord",
+    "symptom": "Discord bot ignores messages",
+    "howToSpot": "Discord shows the bot online, but a server message or mention gets no response.",
+    "cause": "Hermes ignores server messages without an @mention by default, or the channel is not configured for free response.",
+    "fixSteps": [
+      "Mention the bot in a server channel, or configure the channel in DISCORD_FREE_RESPONSE_CHANNELS.",
+      "Confirm the bot is in the intended server/channel and retest."
+    ],
+    "returnToStep": "step-3",
+    "source": "Official Hermes Discord documentation (mention behavior and channel settings)",
+    "ifStillBroken": "check-27",
+    "sourceUrl": "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/discord"
+  },
+  {
+    "id": "check-27",
+    "stage": "Chat apps",
+    "branch": "discord",
+    "symptom": "Discord portal uses another account",
+    "howToSpot": "Discord Developer Portal displays another account’s profile or application list.",
+    "cause": "The browser session belongs to another Discord identity.",
+    "fixSteps": [
+      "Check the signed-in account.",
+      "Use a separate browser profile if the portal remains inconsistent."
+    ],
+    "returnToStep": "step-3",
+    "source": "Course Map/field-notes.md",
+    "ifStillBroken": "check-26",
+    "sourceUrl": "field-notes.md"
+  },
+  {
+    "id": "check-28",
+    "stage": "Chat apps",
+    "branch": "all",
+    "symptom": "Restart notices look like crashes",
+    "howToSpot": "The log channel receives paired “shutting down” and “ready” notices after config edits.",
+    "cause": "Gateway reload notices are being mistaken for a crash; a config change deliberately triggers a restart.",
+    "fixSteps": [
+      "Treat paired notices as expected restarts.",
+      "Mute the output-only log room or disable restart notices during setup."
+    ],
+    "returnToStep": "step-3",
+    "source": "Course Map/field-notes.md",
+    "ifStillBroken": "check-29",
+    "sourceUrl": "field-notes.md"
+  },
+  {
+    "id": "check-29",
+    "stage": "Chat apps",
+    "branch": "all",
+    "symptom": "Telegram replies go to wrong topic",
+    "howToSpot": "A Telegram topic test appears in the DM or a different topic.",
+    "cause": "The Telegram forum topic chat_id/thread_id mapping does not match the target topic.",
+    "fixSteps": [
+      "Check platforms.telegram.extra.group_topics for the correct supergroup chat_id and topic thread_id.",
+      "Retest in that mapped topic."
+    ],
+    "returnToStep": "step-3",
+    "source": "Official Hermes Telegram documentation (forum group topics)",
+    "ifStillBroken": "check-25",
+    "sourceUrl": "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/telegram"
+  },
+  {
+    "id": "check-30",
+    "stage": "Chat apps",
+    "branch": "slack",
+    "symptom": "Slack bot does not connect",
+    "howToSpot": "Slack app stays disconnected in Socket Mode or receives no event after a test message.",
+    "cause": "Socket Mode, app scopes/events, workspace installation, or the bot token is missing or invalid.",
+    "fixSteps": [
+      "Verify Socket Mode, app and bot tokens are present in approved storage, needed scopes/events, workspace install, and allowlists."
+    ],
+    "returnToStep": "step-3",
+    "source": "Official Hermes Slack documentation (Socket Mode, tokens, scopes, and events)",
+    "ifStillBroken": "check-22",
+    "sourceUrl": "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/slack"
+  },
+  {
+    "id": "check-32",
+    "stage": "Memory and skills",
+    "branch": "all",
+    "symptom": "Memory does not persist",
+    "howToSpot": "A test memory is missing after starting a new session or restarting Hermes.",
+    "cause": "Hermes loads MEMORY.md and USER.md from ~/.hermes/memories/ as a snapshot at session start; the data may be in another Hermes home or unsaved.",
+    "fixSteps": [
+      "Check MEMORY.md and USER.md in the active ~/.hermes/memories/ directory.",
+      "Start a fresh session to check the saved memory snapshot."
+    ],
+    "returnToStep": "step-4",
+    "source": "Official Hermes persistent memory documentation",
+    "ifStillBroken": "check-33",
+    "sourceUrl": "https://hermes-agent.nousresearch.com/docs/user-guide/features/memory"
+  },
+  {
+    "id": "check-33",
+    "stage": "Memory and skills",
+    "branch": "all",
+    "symptom": "Hermes does not discover a skill",
+    "howToSpot": "The saved skill is absent from the skills list or its test invocation is not recognized.",
+    "cause": "The skill is outside ~/.hermes/skills/ or an configured external skill directory, or its document is not in the expected format.",
+    "fixSteps": [
+      "Check ~/.hermes/skills/ and any configured external skill directories.",
+      "Verify the skill document and test by requesting that specific skill."
+    ],
+    "returnToStep": "step-4",
+    "source": "Official Hermes skills documentation",
+    "ifStillBroken": "check-32",
+    "sourceUrl": "https://hermes-agent.nousresearch.com/docs/user-guide/features/skills"
+  },
+  {
+    "id": "check-38",
+    "stage": "Tools",
+    "branch": "hostinger",
+    "symptom": "Hostinger API cannot control VPS",
+    "howToSpot": "The Hostinger dashboard API reports unauthorized/forbidden or the VPS action is absent.",
+    "cause": "The API key is invalid, lacks the required scope, or the requested operation is not exposed for that VPS.",
+    "fixSteps": [
+      "Use a valid Hostinger API bearer token; tokens inherit the creator’s permissions.",
+      "Check whether the requested VPS operation appears in the documented VPS endpoint reference."
+    ],
+    "returnToStep": "step-1",
+    "source": "Official Hostinger API documentation",
+    "ifStillBroken": "check-15",
+    "sourceUrl": "https://developers.hostinger.com/"
+  },
+  {
+    "id": "check-42",
+    "stage": "Guardrails",
+    "branch": "all",
+    "symptom": "Guardrail blocks model sign-in",
+    "howToSpot": "The gateway is online, but provider authorization cannot open or complete after guard changes.",
+    "cause": "The enforced filter blocks the provider’s required authentication endpoint.",
+    "fixSteps": [
+      "Allow the documented model-login path in the enforced guard.",
+      "Restart gateway and test login, then re-test guard."
+    ],
+    "returnToStep": "step-7",
+    "source": "Miro/board-ocr.txt; Course Map/field-notes.md",
+    "ifStillBroken": null,
+    "sourceUrl": "../Miro/miro-board.md"
+  },
+  {
+    "id": "check-45",
+    "stage": "Guardrails",
+    "branch": "all",
+    "symptom": "Gateway runs as administrator",
+    "howToSpot": "Process ownership shows the gateway running as root/administrator.",
+    "cause": "The gateway was started by an administrator service rather than the dedicated low-privilege account.",
+    "fixSteps": [
+      "Stop the root process, disable its service, and confirm only the dedicated-user gateway remains."
+    ],
+    "returnToStep": "step-1",
+    "source": "Course Map/field-notes.md",
+    "ifStillBroken": null,
+    "sourceUrl": "field-notes.md"
+  },
+  {
+    "id": "check-47",
+    "stage": "Install",
+    "branch": "all",
+    "symptom": "Orgo task stops before completion",
+    "howToSpot": "Orgo Chat displays “Stopped” while part of the requested setup remains unfinished.",
+    "cause": "The long Orgo task ended early; its status reports interruption rather than successful completion.",
+    "fixSteps": [
+      "Check what finished.",
+      "Re-run only the remaining part (keep steps idempotent)."
+    ],
+    "returnToStep": "step-1",
+    "source": "Course Map/field-notes.md; Course Map/field-notes.md · 2026-12-08 · Install",
+    "ifStillBroken": null,
+    "thisHappenedToUs": "Course Map/field-notes.md · 2026-12-08 · Install — run shows \"Stopped\" mid-task. Fix: Orgo dashboard / Hermes host terminal — Orgo dashboard or Hermes host terminal: Check what finished. Orgo dashboard / Hermes host terminal — Orgo dashboard or Hermes host terminal: Re-run only the remaining part (keep steps idempotent).",
+    "sourceUrl": "field-notes.md"
+  },
+  {
+    "id": "check-48",
+    "stage": "Install",
+    "branch": "all",
+    "symptom": "Orgo computer-control key expires",
+    "howToSpot": "Computer control reports that its credential is expired, invalid, or unauthorized.",
+    "cause": "The computer-control credential expired or was created with an unsupported lifetime/scope.",
+    "fixSteps": [
+      "Create a non-expiring key (only those can control a computer) and save it with the secrets helper."
+    ],
+    "returnToStep": "step-1",
+    "source": "Course Map/field-notes.md; Orgo docs; Course Map/field-notes.md · 2026-12-08 · Install",
+    "ifStillBroken": null,
+    "thisHappenedToUs": "Course Map/field-notes.md · 2026-12-08 · Install — first key expired too soon; computer control failed. Fix: Orgo dashboard / Hermes host terminal — Orgo dashboard or Hermes host terminal: Create a non-expiring key (only those can control a computer) and save it with the secrets helper.",
+    "sourceUrl": "https://docs.orgo.ai/"
+  },
+  {
+    "id": "check-52",
+    "stage": "Chat apps",
+    "branch": "all",
+    "symptom": "Telegram bot token may have leaked",
+    "howToSpot": "The Telegram bot token is visible in chat, logs, a screenshot, terminal history, or a shared file.",
+    "cause": "The Telegram bot token was placed somewhere it could be logged, captured, or shared.",
+    "fixSteps": [
+      "Revoke the token in BotFather with /revoke, then create a replacement.",
+      "Remove exposed copies and store the replacement in the agent’s private environment file."
+    ],
+    "returnToStep": "step-3",
+    "source": "Official Hermes Telegram documentation (token security)",
+    "ifStillBroken": "field-03",
+    "sourceUrl": "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/telegram"
+  },
+  {
+    "id": "check-53",
+    "stage": "Install",
+    "branch": "macmini",
+    "symptom": "Codex requests Mac permissions",
+    "howToSpot": "A macOS dialog asks Codex for Accessibility, Screen Recording, or Activity Monitor access.",
+    "cause": "The requested operation is terminal-based and does not need those interactive Mac permissions.",
+    "fixSteps": [
+      "Deny them all; Codex works terminal-only."
+    ],
+    "returnToStep": "step-1",
+    "source": "Course Map/field-notes.md; Course Map/field-notes.md · 2026-12-09 · Install",
+    "ifStillBroken": null,
+    "thisHappenedToUs": "Course Map/field-notes.md · 2026-12-09 · Install — Codex asked for Accessibility, Screen Recording and Activity Monitor. Fix: Orgo dashboard / Hermes host terminal — Orgo dashboard or Hermes host terminal: Deny them all; Codex works terminal-only.",
+    "sourceUrl": "field-notes.md"
+  },
+  {
+    "id": "check-54",
+    "stage": "Model",
+    "branch": "all",
+    "symptom": "Voice transcription changes names",
+    "howToSpot": "Voice transcription displays a likely mistaken provider, model, or product proper noun.",
+    "cause": "Voice transcription guessed a phonetically similar word instead of the intended proper noun.",
+    "fixSteps": [
+      "Read for intent and confirm proper nouns before acting."
+    ],
+    "returnToStep": "step-2",
+    "source": "Course Map/field-notes.md; Course Map/field-notes.md · 2026-12-09 · Model",
+    "ifStillBroken": null,
+    "thisHappenedToUs": "Course Map/field-notes.md · 2026-12-09 · Model — mishears (\"News Portal\" = Nous Portal, \"codecs\" = Codex, \"Astro\" = Astra). Fix: Hermes host terminal / provider sign-in screen — Hermes host terminal: Read for intent and confirm proper nouns before acting.",
+    "sourceUrl": "field-notes.md"
+  }
+]

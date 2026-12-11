@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRD Workflow Board</title>
+<meta name="claude:search" content="The PRD Workflow wall sheet turned into a live board: eight numbered stations on a line, each opening its lesson, prompts to copy and what you do, with every PRD placed as a card under the station it has reached. Side panels for which way to go, a grilling round, between phases and after every run.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the wall sheet, alive. IDEA: a transit line of 8 stations. PICTURE: the line with numbered circles; PRDs wait at their station.
+   COLOUR: white, sheet teal #0f5f66, code crimson #c0174a, area colours on card edges. TYPE: Space Grotesk titles, Inter body, JetBrains Mono commands.
+   LAYOUT: line across the top, board under it (one column per station), sheet panels at the bottom, drawer on the right. */
+:root{--bg:#fff;--ink:#16181a;--mute:#6b7075;--line:#e4e6e8;--teal:#0f5f66;--teal2:#e4f0f0;--red:#c0174a;--soft:#f4f6f6;
+ --lens:#7c5cd6;--btd:#e07a2f;--clone:#1f9e8f;--night:#3b74d1;--guard:#6b7280;--hermes:#2f9e4f;--forge:#c9453a;--learn:#c99a12}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;letter-spacing:-.01em}
+code,.cmd{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+header{padding:24px max(3vw,16px) 8px;display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;border-bottom:3px solid var(--ink);margin:0 max(3vw,16px)}
+header h1{font-size:38px;line-height:1.05}
+header p{margin:4px 0 0;color:var(--mute)}header p b{color:var(--teal)}
+.homes{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;font:inherit;font-size:13px;cursor:pointer}
+.pill:hover{border-color:var(--teal);color:var(--teal)}
+/* the line */
+.line{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding:26px max(3vw,16px) 6px}
+.line::before{content:"";position:absolute;left:calc(max(3vw,16px) + 30px);right:calc(max(3vw,16px) + 30px);top:50px;height:8px;background:var(--teal);border-radius:8px}
+.st{display:flex;flex-direction:column;align-items:flex-start;align-self:start;position:relative;background:none;border:0;cursor:pointer;text-align:left;font:inherit;color:inherit;padding:0}
+.st .dot{width:56px;height:56px;border-radius:50%;background:#fff;border:7px solid var(--teal);display:grid;place-items:center;font:700 20px "Space Grotesk";position:relative;z-index:1}
+.st.dash .dot{border-style:dashed}
+.st.fill .dot{background:var(--teal);color:#fff}
+.st small{display:block;color:var(--mute);font-size:11.5px;margin-top:8px}
+.st .cmd{display:block;color:var(--red);font-size:13px;margin-top:2px;word-break:break-word}
+.st .why{display:block;color:var(--teal);font-size:12.5px;font-weight:600;margin-top:2px}
+.st:hover .dot{transform:scale(1.07)}
+.st:focus-visible{outline:3px solid var(--red);outline-offset:4px;border-radius:8px}
+/* board */
+.chips{padding:14px max(3vw,16px) 4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{font:inherit;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:9px;height:9px;border-radius:50%}
+.chip.off{opacity:.35}
+.key{font-size:12px;color:var(--mute);margin-left:auto}
+.board{display:grid;grid-template-columns:repeat(8,minmax(150px,1fr));gap:8px;padding:8px max(3vw,16px) 28px;overflow-x:auto}
+.col{background:var(--soft);border-radius:12px;padding:8px;min-height:240px}
+.colhead{display:flex;justify-content:space-between;align-items:center;font:600 12.5px Inter;color:var(--teal);padding:2px 4px 8px;border:0;background:none;width:100%;cursor:pointer}
+.colhead span{color:var(--mute);font-weight:400}
+.card{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:9px;padding:8px 9px;margin-bottom:7px;cursor:pointer;font:inherit;font-size:13px;color:inherit}
+.card:hover{box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.card .t{font-weight:600;display:block}.card .a{font-size:11px;color:var(--mute)}
+.card.old{opacity:.55}.yours{box-shadow:inset 0 0 0 2px #f2c94c}
+.empty{color:var(--mute);font-size:12px;text-align:center;padding:14px 0}
+/* sheet panels */
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:0 max(3vw,16px) 40px}
+.panel{border:0;border-top:3px solid var(--ink);background:none;text-align:left;font:inherit;color:inherit;padding:10px 2px;cursor:pointer}
+.panel h3{font-size:16px}.panel p{margin:4px 0 0;color:var(--mute);font-size:13px}
+.panel:hover h3{color:var(--teal)}
+/* drawer */
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.18);display:none;z-index:4}.shade.on{display:block}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(480px,94vw);background:#fff;box-shadow:-10px 0 30px rgba(0,0,0,.14);transform:translateX(105%);transition:transform .2s;padding:24px 24px 40px;overflow:auto;z-index:5}
+.drawer.on{transform:none}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+.x{position:absolute;top:12px;right:14px;border:0;background:none;font-size:26px;cursor:pointer;width:44px;height:44px}
+.drawer .les{font-size:12px;color:var(--mute)}
+.drawer h2{font-size:23px;color:var(--red);font-family:"JetBrains Mono",monospace;font-weight:500;margin:2px 0}
+.drawer h2.plain{color:var(--ink);font-family:"Space Grotesk"}
+.drawer .why{color:var(--teal);font-weight:600;margin-bottom:10px}
+.drawer ul{padding-left:18px;margin:6px 0}.drawer li{margin:4px 0}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-top:16px}
+.q{background:var(--soft);border-radius:10px;padding:10px 12px;margin:6px 0;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.copy{display:flex;align-items:center;gap:8px;background:#1c1f22;color:#fff;border-radius:9px;padding:9px 10px;margin:6px 0;font:13px "JetBrains Mono",monospace}
+.copy span{flex:1;word-break:break-word}
+.copy button{border:0;background:#fff;color:#1c1f22;border-radius:6px;font:600 12px Inter;padding:6px 9px;cursor:pointer;min-height:30px}
+.copy small{display:block;color:#9aa3a8;font-family:Inter;font-size:11.5px}
+.btns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.btns a,.btns button{padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;text-decoration:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.btns a:hover,.btns button:hover{border-color:var(--teal)}
+.tag{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;color:#fff;margin:2px 4px 8px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td{padding:7px 4px;border-bottom:1px solid var(--line)}td:last-child{color:var(--red);font-family:"JetBrains Mono",monospace;font-size:12.5px;text-align:right}
+.mini{display:flex;flex-wrap:wrap;gap:6px}.mini button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;font:inherit;font-size:12.5px;cursor:pointer}
+@media(max-width:900px){.line{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:18px}.line::before{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>The PRD Workflow</h1>
+  <p>Matt Pocock's loop, from your wall sheet. <b>Nothing gets built from fog.</b> Small job? Grill, then build. Big job? Spec, then tickets.</p></div>
+  <div class="homes">
+    <button class="pill" data-open="where">📍 Where PRDs live</button>
+    <a class="pill" target="_blank" href="" id="pdf">📄 The wall sheet</a>
+  </div>
+</header>
+<nav class="line" id="line" aria-label="The eight stations"></nav>
+<div class="chips" id="chips"></div>
+<main class="board" id="board"></main>
+<section class="panels" id="panels"></section>
+<div class="shade" id="shade"></div>
+<aside class="drawer" id="drawer" aria-label="Details"><button class="x" id="x" aria-label="Close">×</button><div id="dbody"></div></aside>
+<script>
+{
+const VAULT="Evolving-Brain", FOLDER="7 - Resources/Framework/PRDs/", KIT="7 - Resources/Framework/00 ★ PRD Workflow/";
+const SK="7 - Resources/Skills and Prompts/Skills/mattpocock-skills/";
+const GH="https://github.com/SOURCE-OWNER/lesson-lens/blob/main/docs/";
+const obs=p=>"obsidian://open?vault="+encodeURIComponent(VAULT)+"&file="+encodeURIComponent(p.replace(/\.md$/,""));
+document.getElementById("pdf").href="file://~/Evolving-Brain/"+encodeURI(KIT+"PRD Workflow wall sheet (letter, 2 pages).pdf");
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const AREAS={lens:["Lesson Lens","var(--lens)"],hermes:["Hermes","var(--hermes)"],btd:["the business website","var(--btd)"],clone:["Website Cloner","var(--clone)"],night:["Night shift + Brain","var(--night)"],guard:["Hooks + guards","var(--guard)"],forge:["AutoForge","var(--forge)"],learn:["Skills + learning","var(--learn)"]};
+
+// Stations, word for word from the wall sheet, plus the "Learn it together" cheat sheet (you do / it worked)
+const ST=[
+ {n:1,les:"Lesson 1 · once per repo",cmd:"/setup-matt-pocock-skills",short:"Setup",why:"So every skill knows where tickets and docs go",
+  pts:["Claude Code: add the marketplace, then install the plugin","Codex, Cursor and others: npx skills. In Codex you type $ instead of /","Answers: which issue tracker, which triage labels, where docs live"],
+  pr:[["claude plugin marketplace add mattpocock/skills","Claude Code, step 1"],["claude plugin install mattpocock-skills@mattpocock","Claude Code, step 2"],["npx skills@latest add mattpocock/skills","Codex, Cursor and others"],["/setup-matt-pocock-skills","Then run this once in the repo"]],
+  you:"Answer its setup questions (it leads with the recommended answer).",ok:"Every skill knows where tickets and docs go.",sk:"engineering/setup-matt-pocock-skills"},
+ {n:2,les:"Lesson 2 · the idea is still fuzzy",cmd:"/grill-with-docs",short:"Grill",col:1,why:"So the agent is not building from fog",
+  pts:["Numbered questions in rounds, each with a recommended answer. \"Yes\" accepts it","Facts are the agent's job. Decisions are yours","Writes GLOSSARY.md as words settle. ADR only if hard to reverse, surprising and a real trade-off","No repo or project folder? Use /grill-me"],
+  pr:[["/grill-with-docs I want to …","Start: say the idea in one line"],["/grill-me I want to …","No repo or project folder"],["yes","Accepts the recommended answer"],["wrap up","Finish the grill"]],
+  you:"Answer the decisions. \"Yes\" accepts the recommendation. Say \"wrap up\" when you're done.",ok:"It stops asking and states one shared plan. You agree with it.",sk:"engineering/grill-with-docs",extra:[["/grill-me","productivity/grill-me"],["/grilling","productivity/grilling"]]},
+ {n:3,dash:1,les:"Lesson 3 · only when talking isn't enough",cmd:"/handoff → /prototype → /handoff back",short:"Prototype",why:"To test the uncertain part in a toy version",
+  pts:["Throwaway code that answers one question","Logic: one HTML file anyone can click. Looks: radically different variants, on an existing page when one fits","The answer goes into the plan. The toy is kept on a prototype/<name> branch"],
+  pr:[["/handoff","Pass the work to a fresh session"],["/prototype Does … feel right?","Name the one question"],["/handoff","Bring the answer back"]],
+  you:"Click through it and answer the one question it was built for.",ok:"You can answer the question in one line.",sk:"engineering/prototype",extra:[["/handoff","productivity/handoff"]]},
+ {n:4,les:"Lesson 4 · too big for one session",cmd:"/to-spec",short:"Spec",col:1,why:"To capture the shape while it is fresh",
+  pts:["No new questions. It records what you already decided (it used to be called /to-prd)","Shows the test seams first. Fewer is better, one is ideal","You read two parts: Seams and Out of scope"],
+  pr:[["/to-spec","Same window as the grill, no clear in between"]],
+  you:"Read two parts only: the seams and Out of scope.",ok:"You remember making every decision in it.",sk:"engineering/to-spec"},
+ {n:5,les:"Lesson 4 · same window, no clear in between",cmd:"/to-tickets",short:"Tickets",col:1,why:"To break big work into reviewable slices",
+  pts:["Vertical slices: each one works end to end and fits one fresh session","Each ticket says what blocks it. Prefactoring goes first","At the quiz, ask every ticket: \"What can I demo when this is done?\""],
+  pr:[["/to-tickets","Same window as the spec"],["What can I demo when this is done?","Ask this of every ticket"]],
+  you:"For each ticket, ask \"what can I demo when this is done?\" Merge any that are too small.",ok:"Every ticket has a demo answer.",sk:"engineering/to-tickets"},
+ {n:6,les:"Lesson 5 · build",cmd:"/implement · /implement-spec · Sandcastle",short:"Build",col:1,why:"To run AFK agents somewhere safe",
+  pts:["One ticket per fresh session, test-first with /tdd at agreed seams","Whole spec at once, in parallel: /implement-spec","Away from keyboard: scope, isolate, log, review","Ours: Codex builds on its own credits, Claude writes the /handoff"],
+  pr:[["/implement ticket 1","One ticket, fresh session"],["/implement-spec","Whole spec, in parallel"],["npm install --save-dev @ai-hero/sandcastle","Sandcastle setup, step 1"],["npx @ai-hero/sandcastle init","Sandcastle setup, step 2"]],
+  you:"Nothing, unless it asks. You already agreed the test points at the spec.",ok:"Tests pass and it saved its work.",sk:"engineering/implement",extra:[["/implement-spec","engineering/implement-spec"],["/tdd","engineering/tdd"],["/handoff","productivity/handoff"]]},
+ {n:7,les:"Lesson 6 · every run",cmd:"/code-review + /improve-codebase-architecture",short:"Review",col:1,why:"So each run teaches the next one",
+  pts:["Two separate checks in a fresh session: Standards (built right?) and Spec (right thing?)","Architecture survey every few days. It finds candidates and never changes code","Ours: pages also get the 10-point bar, max 3 fix rounds, then open in your Chrome"],
+  pr:[["/code-review main","Fresh session, review since main"],["/improve-codebase-architecture How can we make this change easy?","Every few days, point it at the next spec"]],
+  you:"Read the worst finding on each side. Then look at it in Chrome.",ok:"Findings quote a rule or a spec line.",sk:"engineering/code-review",extra:[["/improve-codebase-architecture","engineering/improve-codebase-architecture"]]},
+ {n:8,fill:1,les:"Lesson 7 recaps the loop",cmd:"/retro",short:"Retro",col:1,why:"So the next run starts with a better map",
+  pts:["Fix the setup, not just the code","Mechanical mistakes become automatic checks. Judgement calls become written standards","Then back to station 2 for the next idea"],
+  pr:[["/retro","In the session it looks back on, before you clear"]],
+  you:"Pick which fixes to keep.",ok:"The next run makes fewer of the same mistakes.",sk:"engineering/retro"}
+];
+// board columns = stations 2,4,5,6,7 + your look + 8 + done
+const COLS=[{id:"grill",st:2},{id:"spec",st:4},{id:"tickets",st:5},{id:"build",st:6},{id:"review",st:7},{id:"look",name:"👀 Your look"},{id:"retro",st:8},{id:"done",name:"🏁 Done"}];
+
+const CARDS = [
+  // Lesson Lens
+  {t:"Spin Through Any Course", a:"lens", s:"build", st:"Adopted Dec 10. Stages 1 to 5 done for Hermes; stage 6 (you rebuild Hermes hands-on) is next.", f:"9 - Operations/Meetings/Lesson Lens/PRD-spin-through-any-course.md", gh:"PRD-spin-through-any-course.md"},
+  {t:"Build and upgrade loop", a:"lens", s:"done", st:"In use: Codex builds, Claude tests every try, 10-point bar, max rounds.", f:"9 - Operations/Meetings/Lesson Lens/PRD-build-and-upgrade-loop.md", gh:"PRD-build-and-upgrade-loop.md"},
+  {t:"Field Study format", a:"lens", s:"done", st:"Hermes Field Study passed all 8 stages on Dec 11. 9 small fixes listed.", f:"9 - Operations/Meetings/Lesson Lens/PRD-field-study.md", gh:"PRD-field-study.md"},
+  // Hermes
+  {t:"Hermes Kanban on Orgo", a:"hermes", s:"tickets", st:"Draft. You picked the add-on page approach (Dec 10). Tickets next.", f:FOLDER+"PRD - the business Hermes Kanban on Orgo.md", you:1},
+  // the business
+  {t:"Lane master sites", a:"btd", s:"tickets", st:"Approved by you Dec 3.", f:FOLDER+"the business/Lane master sites (trades, realtor, retail).md"},
+  {t:"Free-site templates", a:"btd", s:"build", st:"5 tickets: 2 done, 1 in fixes, 2 waiting (one on your Cloudflare account).", f:FOLDER+"the business/Lane master sites - PRD process.md", you:1},
+  {t:"Builder UX", a:"btd", s:"spec", st:"Draft, not approved.", f:FOLDER+"the business/PRD draft - Builder UX 2026-12-04.md", you:1},
+  {t:"the business landing page", a:"btd", s:"spec", st:"Draft for you, Dec 3.", f:FOLDER+"the business/the business landing.md", you:1},
+  {t:"the business quote demo", a:"btd", s:"spec", st:"Draft for you, Dec 3.", f:FOLDER+"the business/2026-12-03 the business quote demo.md", you:1},
+  {t:"the business simple site", a:"btd", s:"spec", st:"No status written.", f:FOLDER+"the business/2026-12-02 the business simple site.md"},
+  {t:"the business concept sites", a:"btd", s:"spec", st:"Draft, waiting on your mockup go or no-go.", f:FOLDER+"the business/2026-11-24 the business concept sites.md", you:1, old:1},
+  {t:"Map One weather", a:"btd", s:"spec", st:"No status written.", f:FOLDER+"the business/Map One weather.md"},
+  {t:"Six one-page ideas", a:"btd", s:"grill", st:"Idea list, Dec 3.", f:FOLDER+"the business/2026-12-03 the business six page ideas.md"},
+  // Website Cloner
+  {t:"Parts Shelf", a:"clone", s:"build", st:"Building (Codex), Claude reviews. Dec 3.", f:FOLDER+"Website Cloner/Parts Shelf.md"},
+  {t:"Parts Shelf detail", a:"clone", s:"tickets", st:"Approved to build by you, Dec 3.", f:FOLDER+"Website Cloner/Parts Shelf (builder detail).md"},
+  {t:"Clone first", a:"clone", s:"spec", st:"Draft.", f:FOLDER+"Website Cloner/PRD - Clone first.md"},
+  {t:"Design ref to site", a:"clone", s:"spec", st:"Draft, waiting on your go.", f:FOLDER+"Website Cloner/Design reference to site baseline.md", you:1},
+  {t:"Website Cloner canvas", a:"clone", s:"spec", st:"No status written.", f:FOLDER+"Website Cloner/2026-11-27 Website Cloner Open Canvas.md", old:1},
+  {t:"Website clone scraper", a:"clone", s:"spec", st:"No status written.", f:FOLDER+"Website Cloner/2026-11-26 Website Clone Scraper.md", old:1},
+  {t:"Website job list", a:"clone", s:"grill", st:"Job list, Dec 4.", f:FOLDER+"Website Cloner/Website job list 2026-12-04.md"},
+  {t:"Cloner word dump", a:"clone", s:"grill", st:"Word dump.", f:FOLDER+"Website Cloner/2026-11-27 Website Cloner Open Canvas - word dump.md", old:1},
+  // Night shift + Brain
+  {t:"Gemini review wiring", a:"guard", s:"look", st:"Dry run built, waiting for your go to load.", f:FOLDER+"Hooks and Guards/Gemini review wiring.md", you:1, old:1},
+  {t:"Night shift fixes", a:"night", s:"look", st:"Dry run, waiting for your go or no-go. Nothing built.", f:FOLDER+"Night Shift and Usage/Night shift RCA fixes.md", you:1, old:1},
+  {t:"Model escalation", a:"night", s:"look", st:"Draft, waiting on dry-run go or no-go.", f:FOLDER+"Night Shift and Usage/Model escalation.md", you:1, old:1},
+  {t:"Resume capped runs", a:"night", s:"look", st:"Dry run, needs your go.", f:FOLDER+"Night Shift and Usage/Resume capped runs.md", you:1, old:1},
+  {t:"Spare-usage auto-queue", a:"night", s:"look", st:"Built on a branch, not loaded.", f:FOLDER+"Night Shift and Usage/Spare usage auto-queue.md", you:1, old:1},
+  {t:"T3 Code", a:"night", s:"review", st:"Installed and set up Nov 26. Dry runs pending.", f:FOLDER+"Night Shift and Usage/T3 Code.md", old:1},
+  {t:"Pop-up handler", a:"night", s:"build", st:"Building on its own branch.", f:FOLDER+"Night Shift and Usage/Popup handler.md", old:1},
+  {t:"Evo + Gemini time caps", a:"night", s:"build", st:"Building (night shift Nov 23).", f:FOLDER+"Night Shift and Usage/Evo Gemini time caps.md", old:1},
+  {t:"Day-end rule", a:"night", s:"tickets", st:"Approved by you Nov 24.", f:FOLDER+"Night Shift and Usage/2026-11-24 day-end rule update.md", old:1},
+  {t:"Three daily reports", a:"night", s:"tickets", st:"Approved by you Nov 24: Brain does it all.", f:FOLDER+"Night Shift and Usage/2026-11-24 three daily reports.md", old:1},
+  {t:"Clean memory on restart", a:"night", s:"spec", st:"Draft, not approved, nothing built.", f:FOLDER+"Night Shift and Usage/2026-11-26 Clean memory on every Brain restart.md", old:1},
+  {t:"Idle watcher", a:"night", s:"spec", st:"Draft, waiting for Brain go.", f:FOLDER+"Night Shift and Usage/Idle watcher.md", old:1},
+  {t:"Usage pacer", a:"night", s:"spec", st:"Draft.", f:FOLDER+"Night Shift and Usage/Usage pacer (2026-11-19).md", old:1},
+  {t:"Self-healing loop", a:"night", s:"spec", st:"No status written.", f:FOLDER+"Night Shift and Usage/2026-11-26 Self-healing troubleshooting loop.md", old:1},
+  {t:"Screen control rebuild", a:"night", s:"spec", st:"No status written.", f:FOLDER+"Night Shift and Usage/2026-11-26 Screen control rebuild.md", old:1},
+  {t:"Night runner", a:"night", s:"spec", st:"No status written.", f:FOLDER+"Night Shift and Usage/2026-11-26 Night Runner.md", old:1},
+  {t:"Three notes + carry-over", a:"night", s:"spec", st:"No status written.", f:FOLDER+"Night Shift and Usage/2026-11-26 Three Notes and Carry-Over.md", old:1},
+  {t:"Infra freeze plan", a:"night", s:"grill", st:"Plan to Nov 27.", f:FOLDER+"Night Shift and Usage/Infra freeze plan to Nov 27 (2026-11-20).md", old:1},
+  {t:"Weekly breakers", a:"night", s:"grill", st:"Notes, Nov 20.", f:FOLDER+"Night Shift and Usage/Weekly breakers (2026-11-20).md", old:1},
+  // Hooks + guards
+  {t:"Fit report guard", a:"guard", s:"build", st:"Building (night shift Nov 23, ticket 4).", f:FOLDER+"Hooks and Guards/Fit report (report length guard).md", old:1},
+  {t:"Chaos gaps to 100%", a:"guard", s:"spec", st:"Draft.", f:FOLDER+"Hooks and Guards/Chaos gaps to 100% acceptance (2026-11-19).md", old:1},
+  {t:"Quality Gate rename", a:"guard", s:"spec", st:"Draft.", f:FOLDER+"Hooks and Guards/Quality Gate rename (2026-11-19).md", old:1},
+  {t:"Skill-router false blocks", a:"guard", s:"spec", st:"Draft.", f:FOLDER+"Hooks and Guards/Skill-router false blocks (2026-11-19).md", old:1},
+  {t:"Tab-claim guard", a:"guard", s:"spec", st:"Draft.", f:FOLDER+"Hooks and Guards/Tab-claim guard (2026-11-19).md", old:1},
+  {t:"Hooks cleanup", a:"guard", s:"spec", st:"No status written.", f:FOLDER+"Hooks and Guards/2026-11-23 Hooks Cleanup.md", old:1},
+  {t:"Codex hooks", a:"guard", s:"spec", st:"No status written.", f:FOLDER+"Hooks and Guards/Codex hooks (2026-11-20).md", old:1},
+  // AutoForge
+  {t:"Day 27 redo v2", a:"forge", s:"review", st:"Draft, waiting for Codex review, then your go.", f:FOLDER+"AutoForge/Day 27 AutoForge redo v2.md", old:1},
+  {t:"Quote v2", a:"forge", s:"spec", st:"No status written. (AutoForge is being retired.)", f:FOLDER+"AutoForge/AutoForge quote v2.md", old:1},
+  // Skills + learning
+  {t:"Top task to skill", a:"learn", s:"spec", st:"No status written.", f:FOLDER+"Skills and Learning/2026-11-27 Day 30 Open Canvas dry run.md", old:1},
+  {t:"Lingo visuals", a:"learn", s:"spec", st:"Draft.", f:FOLDER+"Skills and Learning/Lingo visuals (2026-11-19).md", old:1},
+  {t:"HowToAI cheat sheets", a:"learn", s:"spec", st:"No status written.", f:FOLDER+"Skills and Learning/HowToAI cheat sheets refresh.md", old:1},
+  {t:"Skills list", a:"learn", s:"grill", st:"A list, not a PRD yet.", f:FOLDER+"Skills and Learning/Skills list (local).md", old:1},
+];
+
+const PANELS=[
+ {id:"way",h:"Which way do I go?",p:"Pick the first skill from what you have.",body:()=>`<table>${[["Vague idea, in a repo","/grill-with-docs"],["Vague idea, no repo","/grill-me"],["Fits one session","/implement"],["Spans several sessions","/to-spec"],["Too big to plan in one","/wayfinder"],["Need someone else's answer","/to-questionnaire"],["Incoming bugs and requests","/triage"],["Broken, don't know why","/diagnosing-bugs"],["Not sure","/ask-matt"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>`},
+ {id:"round",h:"A grilling round looks like this",p:"What you'll see, and how to answer.",body:()=>`<div class="q">❓ <b>Q1 - Who signs up?</b> New customers only, or staff too?<br>➡️ New customers only</div><div class="q">Reply "yes", or answer in your own words. Say "wrap up" to finish.</div>${copy("yes","Accept")}${copy("wrap up","Finish")}`},
+ {id:"after",h:"After every run, ask",p:"Five questions that fix the next run.",body:()=>`<ol>${["Was the issue too vague?","Was the validation weak?","Was the domain language missing?","Did the repo need clearer instructions?","Did the architecture hide the right path?"].map(x=>`<li>${x}</li>`).join("")}</ol>`},
+ {id:"between",h:"Between phases: first yes wins",p:"Continue, clear, hand off, sub-agent or compact.",body:()=>`<ol><li><b>Continue</b> if the next phase needs this one word for word</li><li><b>/clear</b> only if nothing here matters</li><li><b>/handoff</b> for a new tool, folder or person</li><li><b>Sub-agent</b> if it can run with no steering</li><li>Otherwise <b>/compact</b>. Never mid-phase</li></ol><div class="q">Keep grill, spec and tickets in one window.</div>`},
+ {id:"help",h:"Helpers",p:"Six small skills for any step.",body:()=>`<table>${[["Test first","/tdd"],["Say it plainer","/wait-what"],["Glossary","/domain-modeling"],["PR write-up","/pr"],["Cited digging","/research"],["Human-only steps","/wizard"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>`}
+];
+
+const off=new Set(), $=s=>document.querySelector(s);
+const stOf=n=>ST.find(s=>s.n===n);
+const copy=(t,l)=>`<div class="copy"><span>${esc(t)}${l?`<small>${esc(l)}</small>`:""}</span><button data-copy="${esc(t)}">Copy</button></div>`;
+const colName=c=>c.st?`${c.st} · ${stOf(c.st).short}`:c.name;
+
+function line(){$("#line").innerHTML=ST.map(s=>`<button class="st ${s.dash?"dash":""} ${s.fill?"fill":""}" data-st="${s.n}"><span class="dot">${s.n}</span><small>${esc(s.les)}</small><span class="cmd">${esc(s.cmd)}</span><span class="why">${esc(s.why)}</span></button>`).join("");}
+function chips(){$("#chips").innerHTML=Object.entries(AREAS).map(([k,[n,c]])=>`<button class="chip ${off.has(k)?"off":""}" data-area="${k}"><i style="background:${c}"></i>${n}</button>`).join("")+`<span class="key"><span style="box-shadow:inset 0 0 0 2px #f2c94c;padding:1px 5px;border-radius:5px">Yellow ring</span> = waiting on you · faded = last touched in November</span>`;}
+function board(){$("#board").innerHTML=COLS.map(c=>{const cs=CARDS.map((x,i)=>({...x,i})).filter(x=>x.s===c.id&&!off.has(x.a));
+ return `<section class="col"><button class="colhead" ${c.st?`data-st="${c.st}"`:`data-col="${c.id}"`}>${colName(c)}<span>${cs.length}</span></button>`+cs.map(x=>`<button class="card ${x.old?"old":""} ${x.you?"yours":""}" style="--c:${AREAS[x.a][1]}" data-card="${x.i}"><span class="t">${esc(x.t)}</span><span class="a">${AREAS[x.a][0]}</span></button>`).join("")+(cs.length?"":`<div class="empty">Nothing here yet</div>`)+`</section>`}).join("");}
+function panels(){$("#panels").innerHTML=PANELS.map(p=>`<button class="panel" data-panel="${p.id}"><h3>${p.h}</h3><p>${p.p}</p></button>`).join("");}
+function open(h){$("#dbody").innerHTML=h;$("#drawer").classList.add("on");$("#shade").classList.add("on");$("#drawer").scrollTop=0;}
+function close(){$("#drawer").classList.remove("on");$("#shade").classList.remove("on");}
+
+function showSt(n){const s=stOf(n),i=ST.indexOf(s),here=COLS.find(c=>c.st===n),cs=here?CARDS.map((x,j)=>({...x,j})).filter(x=>x.s===here.id):[];
+ open(`<div class="les">Station ${s.n} · ${esc(s.les)}</div><h2>${esc(s.cmd)}</h2><div class="why">${esc(s.why)}</div>
+ <ul>${s.pts.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
+ <div class="lbl">Prompts to copy</div>${s.pr.map(p=>copy(p[0],p[1])).join("")}
+ <div class="grid2"><div><div class="lbl">You do</div><div class="q">${esc(s.you)}</div></div><div><div class="lbl">It worked when</div><div class="q">${esc(s.ok)}</div></div></div>
+ ${cs.length?`<div class="lbl">PRDs at this station (${cs.length})</div><div class="mini">${cs.map(x=>`<button data-card="${x.j}">${esc(x.t)}</button>`).join("")}</div>`:""}
+ <div class="btns"><a target="_blank" href="${obs(SK+s.sk+"/SKILL.md")}">📓 Open the ${esc(s.cmd.split(" ")[0])} skill</a>${(s.extra||[]).map(e=>`<a target="_blank" href="${obs(SK+e[1]+"/SKILL.md")}">📓 ${e[0]} skill</a>`).join("")}
+ <a target="_blank" href="${obs(KIT+"00 ★ PRD Workflow.md")}">📓 Full lesson notes</a>
+ ${i>0?`<button data-st="${ST[i-1].n}">← Station ${ST[i-1].n}: ${esc(ST[i-1].short)}</button>`:""}${i<ST.length-1?`<button data-st="${ST[i+1].n}">Station ${ST[i+1].n}: ${esc(ST[i+1].short)} →</button>`:`<button data-st="2">↩ Back to station 2 for the next idea</button>`}</div>`);}
+function showCol(id){const t={look:["👀 Your look","It opens in a new Chrome window on your Mac. You say good, or what to fix. Then it goes to Retro."],done:["🏁 Done","Running or in use. The retro is saved, so the next build starts smarter."]}[id];
+ open(`<h2 class="plain">${t[0]}</h2><div class="q">${t[1]}</div><div class="btns"><button data-st="${id==="look"?7:8}">${id==="look"?"← Station 7: Review":"← Station 8: Retro"}</button></div>`);}
+function showCard(i){const c=CARDS[i],col=COLS.find(x=>x.id===c.s),k=COLS.indexOf(col),nx=COLS[k+1];
+ open(`<h2 class="plain">${esc(c.t)}</h2><span class="tag" style="background:${AREAS[c.a][1]}">${AREAS[c.a][0]}</span><span class="tag" style="background:var(--teal)">${colName(col)}</span>
+ <div class="lbl">What the file says</div><div class="q">${esc(c.st)}</div>
+ ${nx?`<div class="lbl">Next stop</div><div class="q">${colName(nx)}${nx.st?` · <code style="color:var(--red)">${esc(stOf(nx.st).cmd)}</code>`:""}</div>`:""}
+ <div class="btns"><a target="_blank" href="${obs(c.f)}">📓 Open the PRD in Obsidian</a>${c.gh?`<a target="_blank" href="${GH}${c.gh}">🐙 Open on GitHub</a>`:""}
+ <button data-copy="${esc(c.f)}">📋 Copy file path</button>
+ ${col.st?`<button data-st="${col.st}">Station ${col.st}: lesson and prompts</button>`:""}${nx&&nx.st?`<button data-st="${nx.st}">Next: station ${nx.st} lesson and prompts →</button>`:""}</div>`);}
+function showWhere(){open(`<h2 class="plain">📍 Where PRDs live</h2>
+ <div class="lbl">Home</div><div class="q">📁 Your vault: <b>7 - Resources / Framework / PRDs</b>, one folder per area.</div>
+ <div class="lbl">Tool copies</div><div class="q">🐙 Anything built as a tool also keeps its spec in its GitHub repo (Lesson Lens: <b>docs/</b>).</div>
+ <div class="lbl">The kit</div><div class="q">📄 Wall sheet, book and lesson notes: <b>7 - Resources / Framework / 00 ★ PRD Workflow</b>.</div>
+ <div class="btns"><a target="_blank" href="${obs(FOLDER+"PRDs.md")}">📓 PRDs folder page</a><a target="_blank" href="${obs(KIT+"04 Learn it together.md")}">📓 Learn it together (cheat sheet)</a><a target="_blank" href="${obs(KIT+"01 Course - AI Skills 1-7 (Matt Pocock emails).md")}">📓 The 7 lessons, word for word</a><a target="_blank" href="https://github.com/SOURCE-OWNER/lesson-lens/tree/main/docs">🐙 Lesson Lens specs on GitHub</a></div>`);}
+
+document.addEventListener("click",e=>{
+ const cp=e.target.closest("[data-copy]");if(cp){const t=cp.dataset.copy;navigator.clipboard.writeText(t).then(()=>{cp.textContent="✓ Copied"},()=>{cp.textContent="Select and copy"});return;}
+ const t=e.target.closest("[data-card],[data-st],[data-col],[data-area],[data-panel],[data-open],#x,#shade");if(!t)return;
+ if(t.dataset.card)showCard(+t.dataset.card);else if(t.dataset.st)showSt(+t.dataset.st);else if(t.dataset.col)showCol(t.dataset.col);
+ else if(t.dataset.area){off.has(t.dataset.area)?off.delete(t.dataset.area):off.add(t.dataset.area);chips();board();}
+ else if(t.dataset.panel){const p=PANELS.find(x=>x.id===t.dataset.panel);open(`<h2 class="plain">${p.h}</h2>${p.body()}`);}
+ else if(t.dataset.open==="where")showWhere();else close();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+line();chips();board();panels();
+}
+</script>
+</body>
+</html>
