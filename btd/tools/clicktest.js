@@ -24,8 +24,8 @@ const MARK = (prefix) => {
     return { sig, label };
   });
 };
-const added = () => document.body.innerText + '|' + [...document.images].filter(i => i.getBoundingClientRect().width > 40).map(i => i.currentSrc.slice(-80)).join(',') + '|' + (document.activeElement && document.activeElement.dataset ? (document.activeElement.dataset.copied || '') : '');
-const state = () => document.body.innerHTML.length + '|' + location.hash + '|' + Math.round(scrollY) + '|' + document.querySelectorAll('[open],.open,.active,.is-open,.selected,[aria-expanded=true],[aria-selected=true]').length;
+const added = () => document.body.innerText + '|' + [...document.images].filter(i => i.getBoundingClientRect().width > 40).map(i => i.currentSrc.slice(-80)).join(',') + '|' + (document.activeElement && document.activeElement.dataset ? (document.activeElement.dataset.copied || '') : '') + '|' + [...document.querySelectorAll('textarea,input,select')].map(f => f.value).join('\u0001');
+const state = () => document.body.innerHTML.length + '|' + location.hash + '|' + Math.round(scrollY) + '|' + document.querySelectorAll('[open],.open,.active,.is-open,.selected,[aria-expanded=true],[aria-selected=true]').length + '|' + [...document.querySelectorAll('textarea,input,select')].map(f => f.value).join('\u0001');
 (async () => {
   const file = require('url').pathToFileURL(path.resolve(process.argv[2])).href; // encodes spaces
   const b = await chromium.launch();
@@ -58,8 +58,10 @@ const state = () => document.body.innerHTML.length + '|' + location.hash + '|' +
       return null;
     }, [sig]);
     const el = handle.asElement(); if (!el) return false;
-    await el.click({ timeout: 1500 }); await p.waitForTimeout(150); return true;
+    await el.click({ timeout: 1500 }); await p.waitForTimeout(150); await settle(); return true;
   }
+  // Smooth scrolling (scrollIntoView behavior:'smooth') keeps elements moving after a click; wait until the page stops scrolling.
+  async function settle() { let last = -1; for (let i = 0; i < 20; i++) { const y = await p.evaluate(() => scrollY + ',' + scrollX); if (y === last) return; last = y; await p.waitForTimeout(100); } }
   async function replay(trail) { await p.goto(file); await p.waitForTimeout(200); for (const s of trail) { if (!(await clickBySig(s).catch(() => false))) return false; } return true; }
   async function explore(trail, depth, parentSigs = new Set()) {
     if (!(await replay(trail))) return;
@@ -72,6 +74,8 @@ const state = () => document.body.innerHTML.length + '|' + location.hash + '|' +
       const key = trail.join('>') + '::' + it.sig; if (tested.has(key)) continue; tested.add(key); total++;
       if (!(await replay(trail))) return;
       clickErrs = [];
+      // Clicking the tab that is already open is expected to change nothing.
+      const wasOpenTab = await p.evaluate(sig => [...document.querySelectorAll('[role=tab][aria-selected=true]')].some(e => e.tagName + '|' + (e.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 50) === sig), it.sig);
       const before = await p.evaluate(state); const txt0 = await p.evaluate(added); const n = ctx.pages().length;
       let ok;
       try { ok = await clickBySig(it.sig); } catch (e) { dead.push([...trail.map(s => s.split('|')[1]), it.label].join(' › ') + '  (can\'t be clicked)'); continue; }
@@ -80,14 +84,14 @@ const state = () => document.body.innerHTML.length + '|' + location.hash + '|' +
       const after = await p.evaluate(state);
       if (clickErrs.length) { dead.push([...trail.map(s => s.split('|')[1]), it.label].join(' › ') + '  (throws: ' + clickErrs[0].slice(0, 60) + ')'); continue; }
       const where = [...trail.map(s => s.split('|')[1]), it.label].join(' › ');
-      if (before === after) { dead.push(where); continue; }
+      if (before === after && !wasOpenTab) { dead.push(where); continue; }
       const txt1 = await p.evaluate(added);
       // An opened panel with almost nothing in it (e.g. "Something went wrong?" with no symptoms) counts as empty.
       const w0 = txt0.split(/\s+/).length, w1 = txt1.split(/\s+/).length;
       if (w1 - w0 > 0 && w1 - w0 < 4 && txt1.split('|')[1] === txt0.split('|')[1]) { const nNew = (await p.evaluate(MARK)).filter(x => !mine.has(x.sig)).length; if (!nNew) { dead.push(where + '  (opens something empty)'); continue; } }
       // Compare visible text only: a highlight or class change alone doesn't count as showing something new.
       const k = trail.join('>') + '::' + txt1;
-      if (txt1 === txt0 && !p.url().includes('#')) { dead.push(where + '  (only changes styling, shows nothing new)'); continue; }
+      if (txt1 === txt0 && !p.url().includes('#') && !wasOpenTab) { dead.push(where + '  (only changes styling, shows nothing new)'); continue; }
       if (results.has(k)) same.push(`${where}  (shows the same thing as ${results.get(k)})`); else results.set(k, it.label);
       if (depth > 1) await explore([...trail, it.sig], depth - 1, mine);
     }
