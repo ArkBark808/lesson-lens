@@ -14,6 +14,8 @@ import re, sys, pathlib
 from collections import Counter
 
 root = pathlib.Path(sys.argv[1])
+# Reserved example domains (RFC 2606) are placeholders, not personal data.
+EXAMPLE = re.compile(r"@(?:[\w-]+\.)*example\.(?:com|org|net)\b|@[\w.-]+\.(?:example|test|invalid)\b")
 SKIP = {"SOURCES.md", "PRD-notebooklm-lessons.md", "README.md"}
 FIELDS = ["title:", "series:", "type:", "source:", "built:"]
 SECRETS = {
@@ -41,7 +43,7 @@ for f in sorted(files):
     words = len(text.split())
     if words >= 500_000: fails.append(f"{f}: {words} words (limit 500,000)")
     for name, rx in SECRETS.items():
-        m = rx.search(text)
+        m = next((x for x in rx.finditer(text) if not (name == "email address" and EXAMPLE.search(x.group(0)))), None)
         if m: fails.append(f"{f}: looks like a {name}: {m.group(0)[:12]}...")
 print(f"sources={len(files)} notebooks={len(set(nb for _, nb in rows))}")
 if fails:
