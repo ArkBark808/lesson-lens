@@ -21,7 +21,7 @@ FIELDS = ["title:", "series:", "type:", "source:", "built:"]
 SECRETS = {
     "telegram bot token": re.compile(r"\b\d{6,12}:[A-Za-z0-9_-]{30,}\b"),
     "api key": re.compile(r"\b(sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|xox[bap]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{30,})"),
-    "email address": re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.]+\b"),
+    "email address": re.compile(r"\b[\w.+-]+@(?:[\w-]+\.)+[A-Za-z]{2,}\b"),  # name@1.2 is a package version, not an email
     "phone number": re.compile(r"(?<![\w/.:-])\+?\d{1,2}[ -]?\(?\d{3}\)?[ -]\d{3}[ -]\d{4}\b"),
 }
 fails = []
