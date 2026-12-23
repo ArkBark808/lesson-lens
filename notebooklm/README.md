@@ -9,3 +9,9 @@ python3 notebooklm/check_sources.py <claude-club-lessons folder>
 ```
 
 It checks that every source is listed in `SOURCES.md`, has a header, is under 500,000 words, that no notebook passes 50 sources, and that nothing looks like a token, key, email address or phone number.
+
+`check_master_list.py` guards `MASTER-LIST.md`, the one list of every recorded call. It fails if a call transcript in the folder is not on the list, is listed twice, or if a row points to a file or heading that does not exist:
+
+```
+python3 notebooklm/check_master_list.py <claude-club-lessons folder>
+```
