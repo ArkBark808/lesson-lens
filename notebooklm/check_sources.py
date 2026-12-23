@@ -16,7 +16,7 @@ from collections import Counter
 root = pathlib.Path(sys.argv[1])
 # Reserved example domains (RFC 2606) are placeholders, not personal data.
 EXAMPLE = re.compile(r"@(?:[\w-]+\.)*example\.(?:com|org|net)\b|@[\w.-]+\.(?:example|test|invalid)\b")
-SKIP = {"SOURCES.md", "PRD-notebooklm-lessons.md", "README.md"}
+SKIP = {"SOURCES.md", "PRD-notebooklm-lessons.md", "README.md", "MASTER-LIST.md"}  # indexes and plans, not lessons
 FIELDS = ["title:", "series:", "type:", "source:", "built:"]
 SECRETS = {
     "telegram bot token": re.compile(r"\b\d{6,12}:[A-Za-z0-9_-]{30,}\b"),
@@ -25,7 +25,7 @@ SECRETS = {
     "phone number": re.compile(r"(?<![\w/.:-])\+?\d{1,2}[ -]?\(?\d{3}\)?[ -]\d{3}[ -]\d{4}\b"),
 }
 fails = []
-files = {str(p.relative_to(root)) for p in root.rglob("*.md") if p.name not in SKIP}
+files = {str(p.relative_to(root)) for p in root.rglob("*.md") if p.name not in SKIP and not p.name.startswith("course-coverage-")}
 index = (root / "SOURCES.md").read_text(encoding="utf-8") if (root / "SOURCES.md").exists() else ""
 if not index:
     fails.append("SOURCES.md is missing")
