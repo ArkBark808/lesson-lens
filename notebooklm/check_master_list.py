@@ -7,7 +7,7 @@ Checks:
   2. Every file and heading the list points to exists.
   3. No transcript is pointed to twice.
   4. Every call transcript in the folder is on the list: every workshop file, every
-     dated call in the classroom videos, every community video of 30 minutes or more
+     dated call in the classroom videos, every linked Loom call, every community video of 30 minutes or more
      and every community video titled as a call, workshop, session or recording.
 Exit code 1 on any failure.
 """
@@ -52,6 +52,11 @@ for p in (root / "community").glob("community-videos-*.md"):
         mins = max([int(x) for x in re.findall(r"^\*\*Video \d+\*\* \((\d+) min\)", s, re.M)] or [0])
         if mins >= 30 or re.search(r"\b(call|workshop|session|recording)\b", title, re.I):
             need.append((f"community/{p.name}", title))
+p = root / "community/community-linked-videos.md"
+if p.exists():
+    loom = p.read_text(encoding="utf-8").split("## YouTube videos")[0]
+    for h in re.findall(r"^### (.+)$", loom, re.M):
+        if re.search(r"\b(call|workshop|session|recording)\b", h, re.I): need.append((f"community/{p.name}", norm(h)))
 for n in need:
     if n not in pointers: fails.append(f"not on the list: {n[0]} {n[1]}")
 print(f"rows={len(rows)} transcripts_listed={len(pointers)} call_transcripts_found={len(need)}")
